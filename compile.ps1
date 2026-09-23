@@ -271,8 +271,13 @@ if ($ContentBuilder.Count -eq 0) {
 
 	if ($Luac) {
 		Write-Host "Syntax check: $Luac" -ForegroundColor Cyan
+		# luac reports errors on stderr; with "Stop", Windows PowerShell 5.1 would treat that as a fatal error
+		$prevErrorAction = $ErrorActionPreference
+		$ErrorActionPreference = "Continue"
 		$luacOutput = & $Luac -p $TargetOutputPath 2>&1 | ForEach-Object { "$_" }
-		if ($LASTEXITCODE -ne 0) {
+		$luacExitCode = $LASTEXITCODE
+		$ErrorActionPreference = $prevErrorAction
+		if ($luacExitCode -ne 0) {
 			Write-Host "========================================" -ForegroundColor Red
 			Write-Host "   SYNTAX ERROR" -ForegroundColor Red
 			foreach ($line in $luacOutput) {
