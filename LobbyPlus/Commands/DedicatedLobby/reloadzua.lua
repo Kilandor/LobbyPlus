@@ -1,4 +1,4 @@
-function Command_reloadzua(playerId, username, message, parsed_args, cmd, args)
+function Command_reloadzua(playerId, username, message, parsed_args, cmd)
 	sendPrivateMessage(playerId, "Zua script has been reloaded.")
 	DedicatedLobby.ReloadZua()
 end

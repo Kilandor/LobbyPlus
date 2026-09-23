@@ -1,4 +1,4 @@
-function Command_coin(playerId, username, message, parsed_args, cmd, args)
+function Command_coin(playerId, username, message, parsed_args, cmd)
 	local rng = RoomService.GenerateRandomNumber(1, 2)
 	if rng == 1 then
 		sendChatMessage("Heads!", "#EFDDC5")

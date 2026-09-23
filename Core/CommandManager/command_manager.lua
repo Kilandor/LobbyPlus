@@ -7,7 +7,7 @@ CommandManager.Order = {}
 
 -- Registers a command handler
 -- names: a command name or a table of names/aliases, e.g. {"!coin", "coin?"}
--- handler: function(playerId, username, message, parsed_args, cmd, args)
+-- handler: function(playerId, username, message, parsed_args, cmd)
 -- options: { admin = true|false, help = "Help text shown by !help" }
 function CommandManager.Register(names, handler, options)
 	if type(names) == "string" then
@@ -47,7 +47,7 @@ function CommandManager.Get(name)
 end
 
 -- Runs a command if it exists, is enabled, and the player is allowed to use it
-function CommandManager.Execute(cmd, playerId, username, message, parsed_args, args)
+function CommandManager.Execute(cmd, playerId, username, message, parsed_args)
 	local command = CommandManager.Get(cmd)
 	if not command or not commandEnabled(cmd) then
 		return false
@@ -56,7 +56,7 @@ function CommandManager.Execute(cmd, playerId, username, message, parsed_args, a
 		return false
 	end
 
-	local success, err = pcall(command.handler, playerId, username, message, parsed_args, cmd, args)
+	local success, err = pcall(command.handler, playerId, username, message, parsed_args, cmd)
 	if not success then
 		Zua.LogError("CRITICAL: Command failed '" .. cmd .. "'. Error: " .. tostring(err))
 	end

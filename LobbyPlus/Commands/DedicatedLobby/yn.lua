@@ -1,4 +1,4 @@
-function Command_yn(playerId, username, message, parsed_args, cmd, args)
+function Command_yn(playerId, username, message, parsed_args, cmd)
 	if not global.voting.inProgress then
 		sendPrivateMessage(playerId, "There is currently no vote in progress.")
 		return

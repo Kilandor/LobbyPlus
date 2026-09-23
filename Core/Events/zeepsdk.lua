@@ -52,7 +52,7 @@ function ChatApi_OnChatMessageReceived(playerId, username, message)
 	-- End Command parsing section
 
 	-- Runs the registered command if it exists, is enabled, and the player has access
-	CommandManager.Execute(cmd, playerId, username, message, parsed_args, args)
+	CommandManager.Execute(cmd, playerId, username, message, parsed_args)
 end
 
 ----------------------------------------

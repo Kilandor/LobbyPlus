@@ -1,4 +1,4 @@
-function Command_shutdown(playerId, username, message, parsed_args, cmd, args)
+function Command_shutdown(playerId, username, message, parsed_args, cmd)
 	if #parsed_args < 1 then
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return

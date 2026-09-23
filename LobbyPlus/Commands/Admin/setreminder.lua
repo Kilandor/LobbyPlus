@@ -1,4 +1,4 @@
-function Command_setreminder(playerId, username, message, parsed_args, cmd, args)
+function Command_setreminder(playerId, username, message, parsed_args, cmd)
 	if #parsed_args < 2 then
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return

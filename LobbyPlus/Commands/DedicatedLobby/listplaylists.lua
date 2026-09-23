@@ -1,4 +1,4 @@
-function Command_listplaylists(playerId, username, message, parsed_args, cmd, args)
+function Command_listplaylists(playerId, username, message, parsed_args, cmd)
 	local pageIndex = 1
 	local page = tonumber(parsed_args[1])
 	if page and page >= 1 then

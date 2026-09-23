@@ -1,4 +1,4 @@
-function Command_help(playerId, username, message, parsed_args, cmd, args)
+function Command_help(playerId, username, message, parsed_args, cmd)
 	if #parsed_args == 0 then
 		sendPrivateMessage(playerId, getHelp(cmd, playerId) .. "\n" .. listCommands(playerId))
 	else

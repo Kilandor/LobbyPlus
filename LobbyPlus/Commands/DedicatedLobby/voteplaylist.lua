@@ -1,4 +1,4 @@
-function Command_voteplaylist(playerId, username, message, parsed_args, cmd, args)
+function Command_voteplaylist(playerId, username, message, parsed_args, cmd)
 	local pageIndex = tonumber(parsed_args[1])
 	if not pageIndex or pageIndex < 1 then
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))

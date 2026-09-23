@@ -1,4 +1,4 @@
-function Command_changeplaylist(playerId, username, message, parsed_args, cmd, args)
+function Command_changeplaylist(playerId, username, message, parsed_args, cmd)
 	local playlistIndex = tonumber(parsed_args[1])
 	if not playlistIndex or playlistIndex <= 0 then
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
