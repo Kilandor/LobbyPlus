@@ -4,7 +4,7 @@ function OnLoad()
 	
 	-- RoomService Events
 	Zua.ListenTo("RoomService_OnLobbyTimer")
-	Zua.ListenTo("RoomService_LeaderboardLogging")
+	Zua.ListenTo("RoomService_LeaderboardLogging") -- Required by RoomService to track leaderboard changes, no Lua callback
 	Zua.ListenTo("RoomService_OnPlayerSetTime")
 	
 	-- SDK Events

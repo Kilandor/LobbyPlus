@@ -8,10 +8,11 @@ end
 ----------------------------------------
 --Called each time the lobby timer changes. Use this for timed events.
 function RoomService_OnLobbyTimer(time)
-	EventManager.Invoke("RoomService_OnLobbyTimer", time)
-	--Simply stores the round time so it can be used anywhere
+	--Simply stores the round time so it can be used anywhere (set before Invoke so listeners see the current time)
 	global.time = time
+	EventManager.Invoke("RoomService_OnLobbyTimer", time)
 	
+	local endWarningTime
 	if config.round.endWarningUseAT then
 		endWarningTime = config.level.authorTime
 	else
@@ -34,7 +35,7 @@ function RoomService_OnLobbyTimer(time)
 			handleVotingMessage(config.messages.server_voting_playlist, true, 0)
 			--elseif checkVoteResult() or global.voting.voteEnds <= 0 then
 		else
-			voteResult = checkVoteResult()
+			local voteResult = checkVoteResult()
 			if voteResult then
 				DedicatedLobby.ChangePlaylist(global.voting.playlistIndex)
 			end

@@ -32,5 +32,5 @@ function sendLocalMessage(message, color, hostName)
 	if hostName == nil then
 		hostName = config.hostName
 	end
-	ChatApi.AddLocalMessage("<color=#ffcs31>[</color>" .. hostName .. "<color=#ffcs31>]</color> " .. message)
+	ChatApi.AddLocalMessage("<color=#ffc531>[</color>" .. hostName .. "<color=#ffc531>]</color> " .. message)
 end

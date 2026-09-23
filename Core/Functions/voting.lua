@@ -62,5 +62,6 @@ function resetVoting(resetCooldown)
 	global.voting.votes = { yes = 0, no = 0 }
 	global.voting.inProgress = false
 	global.voting.voteEnds = 0
-	global.voting.playlist = 0
+	global.voting.playlistIndex = 0
+	global.voting.playlistName = nil
 end
