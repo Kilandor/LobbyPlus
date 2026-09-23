@@ -1,12 +1,14 @@
-function Command_changeplaylist(playerID, username, message, parsed_args)
-	if #parsed_args < 1 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+function Command_changeplaylist(playerId, username, message, parsed_args, cmd, args)
+	local playlistIndex = tonumber(parsed_args[1])
+	if not playlistIndex or playlistIndex <= 0 then
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
-	if parsed_args[1] and tonumber(parsed_args[1]) <= 0 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
-		return
-	end
-	DedicatedLobby.ChangePlaylist(tonumber(parsed_args[1]))
+	DedicatedLobby.ChangePlaylist(playlistIndex)
 	sendPrivateMessage(playerId, "Playlist changed.")
 end
+
+CommandManager.Register("!changeplaylist", Command_changeplaylist, {
+	admin = true,
+	help = "Changes the playlist to another, use !listplaylists to get the ID to use" .. "\n!changeplaylist <\"index\">" .. "\nExample\t!changeplaylist 13"
+})

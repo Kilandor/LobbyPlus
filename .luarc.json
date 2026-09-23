@@ -7,6 +7,7 @@
     "config",
     "LevelApi",
     "ChatApi",
-    "EventManager"
+    "EventManager",
+    "CommandManager"
   ]
 }

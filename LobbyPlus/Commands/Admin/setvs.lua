@@ -1,6 +1,6 @@
-function Command_setvs(playerID, username, message, parsed_args)
+function Command_setvs(playerId, username, message, parsed_args, cmd, args)
 	if #parsed_args < 1 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
 	config.lobby.voteSkip = toBoolean(parsed_args[1])
@@ -12,3 +12,8 @@ function Command_setvs(playerID, username, message, parsed_args)
 		RoomService.SetVoteskipPercentage(config.lobby.voteSkipPercent)
 	end
 end
+
+CommandManager.Register("!setvs", Command_setvs, {
+	admin = true,
+	help = "Updates VoteSkip settings" .. "\n!setvs <true|false> [percentage]" .. "\nExample:\t!setvs true 75\n\t!setvs false"
+})

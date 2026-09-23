@@ -3,7 +3,7 @@
 	Builds a single Lua executable by amalgamating source files.
 .DESCRIPTION
 	Scans the directory recursively for .lua files, applies priority sorting
-	(EventManager -> Core/Config -> Other Configs -> Commands -> Modules/Other),
+	(Managers (EventManager first) -> Core/Config -> Other Configs -> Commands -> Modules/Other),
 	and combines them into one output file inside the hidden '.build' folder.
 .PARAMETER OutputFile
 	The name of the final combined lua file inside '.build'. Defaults to 'LobbyPlus.lua'.
@@ -137,11 +137,11 @@ $AllLuaFiles = Get-ChildItem -Path . -Recurse -Filter "*.lua" -File |
 
 DebugLog "Total .lua files found (after hidden-folder filtering): $($AllLuaFiles.Count)"
 
-# --- 1. EVENT MANAGER: event_manager.lua inside a "Core" folder, absolute highest priority ---
-Write-Host "[2/6] Searching for EventManager..." -ForegroundColor Magenta
+# --- 1. MANAGERS: *_manager.lua inside a "Core" folder (event_manager.lua first), absolute highest priority ---
+Write-Host "[2/6] Searching for Managers..." -ForegroundColor Magenta
 $EventManagerFile = $AllLuaFiles | Where-Object {
-	$_.Name -ieq "event_manager.lua" -and ($_.FullName.ToLower() -match '\\core\\')
-}
+	$_.Name -ilike "*_manager.lua" -and ($_.FullName.ToLower() -match '\\core\\')
+} | Sort-Object @{ Expression = { $_.Name -ine "event_manager.lua" } }, FullName
 
 # --- 2. CORE CONFIG: Core\config.lua specifically (highest config priority) ---
 Write-Host "[3/6] Searching for Core Config..." -ForegroundColor Green
@@ -179,7 +179,7 @@ $script:ContentBuilder = [System.Collections.Generic.List[string]]::new()
 
 Write-Host ""
 Write-Host "=== SUMMARY ===" -ForegroundColor Yellow
-Write-Host "EventManager Found: $($EventManagerFile.Count)" -ForegroundColor Yellow
+Write-Host "Managers Found: $($EventManagerFile.Count)" -ForegroundColor Yellow
 Write-Host "Core Config Found: $($coreConfigFiles.Count)" -ForegroundColor Yellow
 Write-Host "Other Configs Found: $($otherConfigFiles.Count)" -ForegroundColor Yellow
 Write-Host "Command Files Found: $($commandFiles.Count)" -ForegroundColor Yellow
@@ -188,10 +188,10 @@ Write-Host ""
 
 # --- ORDER OF OPERATIONS ---
 
-# Step A: EventManager (Absolute Highest Priority)
+# Step A: Managers (Absolute Highest Priority)
 if ($EventManagerFile.Count -gt 0) {
-	Write-Host "[1/5] Loading EventManager..." -ForegroundColor Magenta
-	foreach ($e in $EventManagerFile | Sort-Object FullName) {
+	Write-Host "[1/5] Loading Managers..." -ForegroundColor Magenta
+	foreach ($e in $EventManagerFile) {
 		AddSource $e (Get-FriendlyPath -FullName $e.FullName -RootPath $RootPath)
 	}
 }

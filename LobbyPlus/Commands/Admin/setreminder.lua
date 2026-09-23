@@ -1,6 +1,6 @@
-function Command_setreminder(playerID, username, message, parsed_args)
+function Command_setreminder(playerId, username, message, parsed_args, cmd, args)
 	if #parsed_args < 2 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
 	if parsed_args[1] == "normal" then
@@ -20,7 +20,12 @@ function Command_setreminder(playerID, username, message, parsed_args)
 		end
 		sendPrivateMessage(playerId, "Stream reminders updated.")
 	else
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
 end
+
+CommandManager.Register("!setreminder", Command_setreminder, {
+	admin = true,
+	help = "Updates the periodic round reminders" .. "\n!setreminder <normal|stream> <true|false> [\"message|random\"]" .. "\nExample\t!setreminder stream true \"Join the stream at https://twitch.tv/kilandor\""
+})

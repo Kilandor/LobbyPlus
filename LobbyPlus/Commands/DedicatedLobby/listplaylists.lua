@@ -1,12 +1,18 @@
-function Command_listplaylists(playerID, username, message, parsed_args)
-	pageIndex = 1
-	if parsed_args[1] and tonumber(parsed_args[1]) >= 1 then
-		pageIndex = tonumber(parsed_args[1])
+function Command_listplaylists(playerId, username, message, parsed_args, cmd, args)
+	local pageIndex = 1
+	local page = tonumber(parsed_args[1])
+	if page and page >= 1 then
+		pageIndex = page
 	end
-	playlists = DedicatedLobby.ListPlaylists(pageIndex)
-	playlistFormatted = "Playlist page " .. pageIndex .. "\n"
+	local playlists = DedicatedLobby.ListPlaylists(pageIndex)
+	local playlistFormatted = "Playlist page " .. pageIndex .. "\n"
 	for k, v in pairs(playlists) do
 		playlistFormatted = playlistFormatted .. (((pageIndex - 1) * 10) + tonumber(k)) .. " - " .. v .. "\n"
 	end
 	sendPrivateMessage(playerId, playlistFormatted)
 end
+
+CommandManager.Register("!listplaylists", Command_listplaylists, {
+	admin = false,
+	help = "Shows a list of all playlists that can be loaded" .. "\n!listplaylists [\"page\"]" .. "\nExample\t!listplaylists 2"
+})

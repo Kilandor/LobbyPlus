@@ -1,13 +1,13 @@
-function Command_settime(playerID, username, message, parsed_args)
+function Command_settime(playerId, username, message, parsed_args, cmd, args)
 	if #parsed_args < 1 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
 	if (parsed_args[1] == "dynamic") then
 		config.round.dynamicTime = true
 	elseif parsed_args[1] == "static" then
 		if #parsed_args < 2 then
-			sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+			sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 			return
 		end
 		config.round.dynamicTime = false
@@ -16,3 +16,8 @@ function Command_settime(playerID, username, message, parsed_args)
 	end
 	sendPrivateMessage(playerId, "Round timer updated. (takes effect next round)")
 end
+
+CommandManager.Register("!settime", Command_settime, {
+	admin = true,
+	help = "Updates to use static round time, or back to dynamic configured." .. "\n!settime <dynamic|static)> [timeInSeconds] " .. "\nExample\t!settime static 300"
+})

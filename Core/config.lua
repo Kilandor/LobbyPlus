@@ -380,33 +380,3 @@ config.commands = {
 	}
 }
 
-----------------------------------------
--- Allows for more detailed listing of instructions for using commands
--- You don't need to modify this
-config.command_help = {
-	public = {
-		["!help"] = "List commands and provide extra help for specific commands." .. "\nArugments with <> indicate required, [] is optional" .. "\n!help <command>" .. "\nExample:\t!help !coin",
-		["!coin"] = "Flips a coin and randomly provides heads or tails",
-		["coin?"] = "Flips a coin and randomly provides heads or tails",
-		["!reset"] = "Allows you to reset and remove your time from the leaderboard.",
-		["!version"] = "Displays verison of the script and details.",
-		--The following are related to DedicatedLobby Plugin
-		["!listplaylists"] = "Shows a list of all playlists that can be loaded" .. "\n!listplaylists [\"page\"]" .. "\nExample\t!listplaylists 2",
-		["!voteplaylist"] = "Star a lobby vote to change playlists" .. "\n!voteplaylist [\"index\"]" .. "\nExample\t!voteplaylist 13",
-		["!y"] = "Used to vote yes when a vote is ongoing" .. "\n!y",
-		["!n"] = "Used to vote no when a vote is ongoing" .. "\n!n",
-	},
-	admin = {
-		["!setlobby"] = "Updates the lobby name and showTrack setting." .. "\n!setlobby <\"name\"|random> [true|false(Show Track)]" .. "\nExample:\t!setlobby \"My Awesome Lobby\" true" .. "\n\t!setlobby random true",
-		["!setvs"] = "Updates VoteSkip settings" .. "\n!setvs <true|false> [percentage]" .. "\nExample:\t!setvs true 75\n\t!setvs false",
-		["!setcommand"] = "Allows to enable or disable commands." .. "\n!setcommand <command> <true|false>" .. "\nExample:\t!setcommand !coin false",
-		["!setserver"] = "Updates the server message shown at the top of the screen." .. "\n!setserver <true|false> [\"message\"]" .. "\nExample\t!setserver true \"Join the stream at https://twitch.tv/kilandor\"",
-		["!setreminder"] = "Updates the periodic round reminders" .. "\n!setreminder <normal|stream> <true|false> [\"message|random\"]" .. "\nExample\t!setreminder stream true \"Join the stream at https://twitch.tv/kilandor\"",
-		["!settime"] = "Updates to use static round time, or back to dynamic configured." .. "\n!settime <dynamic|static)> [timeInSeconds] " .. "\nExample\t!settime static 300",
-		
-		--The following are related to DedicatedLobby Plugin
-		["!reloadzua"] = "Reloads the core Zua Script",
-		["!changeplaylist"] = "Changes the playlist to another, use !listplaylist to get the ID to use" .. "\n!listplaylists [\"index\"]" .. "\nExample\t!changeplaylist 13",
-		["!shutdown"] = "Shuts down the bot, and will close the backend." .. "\nShould only be used as result of a problem." .. "\n!shutdown <code>" .. "\nShutdown code is <color=red>" .. global.shutdownCode .. "</color>",
-	}
-}

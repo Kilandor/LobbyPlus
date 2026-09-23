@@ -1,14 +1,21 @@
-function Command_setcommand(playerID, username, message, parsed_args)
+function Command_setcommand(playerId, username, message, parsed_args, cmd, args)
 	if #parsed_args < 2 then
-		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId, "admin"))
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
-	if not commandExists(parsed_args[1]) then
-		sendPrivateMessage(playerId, formatByIndex("Command <i>%1</i> not found.\nAvailable commands\n" .. listCommands(playerID)))
+	local targetCmd = string.lower(parsed_args[1])
+	if not commandExists(targetCmd) then
+		sendPrivateMessage(playerId, formatByIndex("Command <i>%1</i> not found.\nAvailable commands\n", targetCmd) .. listCommands(playerId))
+		return
 	end
-	if commandToggle(parsed_args[1], toBoolean(parsed_args[2])) then
+	if commandToggle(targetCmd, toBoolean(parsed_args[2])) then
 		sendPrivateMessage(playerId, "Command updated.")
 	else
 		sendPrivateMessage(playerId, "Unkown error?")
 	end
 end
+
+CommandManager.Register("!setcommand", Command_setcommand, {
+	admin = true,
+	help = "Allows to enable or disable commands." .. "\n!setcommand <command> <true|false>" .. "\nExample:\t!setcommand !coin false"
+})

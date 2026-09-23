@@ -1,16 +1,9 @@
--- Checks if a command even exists
+-- Checks if a command even exists (is registered)
 function commandExists(cmd)
-	for _, group in pairs(config.commands) do
-		for key, _ in pairs(group) do
-			if key == cmd then
-				return true
-			end
-		end
-	end
-	return false
+	return CommandManager.Get(cmd) ~= nil
 end
 
--- Checks if a command is enabled
+-- Checks if a command is enabled in config.commands
 function commandEnabled(cmd)
 	for _, group in pairs(config.commands) do
 		if group[cmd] then
@@ -30,6 +23,15 @@ function commandToggle(cmd, status)
 			end
 		end
 	end
+
+	-- Registered but missing from config, add it to the matching group
+	local command = CommandManager.Get(cmd)
+	if command then
+		local groupName = command.admin and "admin" or "public"
+		config.commands[groupName] = config.commands[groupName] or {}
+		config.commands[groupName][cmd] = status
+		return true
+	end
 	return false
 end
 
@@ -37,53 +39,37 @@ end
 function listCommands(steamId)
 	local publicCommands = {}
 	local adminCommands = {}
-	
-	for groupName, group in pairs(config.commands) do
-		for cmd, isEnabled in pairs(group) do
-			if isEnabled then
-				if groupName == "public" then
-					table.insert(publicCommands, cmd)
-				elseif groupName == "admin" then
-					table.insert(adminCommands, cmd)
-				end
+
+	for _, cmd in ipairs(CommandManager.Order) do
+		if commandEnabled(cmd) then
+			if CommandManager.Get(cmd).admin then
+				table.insert(adminCommands, cmd)
+			else
+				table.insert(publicCommands, cmd)
 			end
 		end
 	end
-	
+
 	local publicString = "Commands: " .. table.concat(publicCommands, ", ")
 	local adminString = ""
-	
+
 	if isAdmin(steamId) then
 		adminString = "\nAdmin: " .. table.concat(adminCommands, ", ")
 	end
-	
+
 	return publicString .. adminString
 end
 
 -- Attempts to get detailed help for a specific command
-function getHelp(helpCmd, steamId, type)
-	helpCmd = string.lower(helpCmd)
-	if type == nil then
-		for groupName, group in pairs(config.commands) do
-			for cmd, isEnabled in pairs(group) do
-				if helpCmd == cmd and isEnabled then
-					if groupName == "public" then
-						return config.command_help[groupName][cmd]
-					elseif groupName == "admin" and isAdmin(steamId) then
-						return config.command_help[groupName][cmd]
-					end
-				end
-			end
-		end
-	else
-		if config.commands[type][helpCmd] then
-			if type == "public" then
-				return config.command_help[type][helpCmd]
-			elseif type == "admin" and isAdmin(steamId) then
-				return config.command_help[type][helpCmd]
-			end
+function getHelp(helpCmd, steamId)
+	helpCmd = string.lower(helpCmd or "")
+	local command = CommandManager.Get(helpCmd)
+
+	if command and commandEnabled(helpCmd) and command.help then
+		if not command.admin or isAdmin(steamId) then
+			return command.help
 		end
 	end
-	
+
 	return "Invalid command, or no additional help."
 end

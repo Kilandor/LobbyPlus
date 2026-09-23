@@ -1,4 +1,4 @@
-function Command_yn(playerID, username, message, parsed_args)
+function Command_yn(playerId, username, message, parsed_args, cmd, args)
 	if not global.voting.inProgress then
 		sendPrivateMessage(playerId, "There is currently no vote in progress.")
 		return
@@ -15,3 +15,8 @@ function Command_yn(playerID, username, message, parsed_args)
 	end
 	sendPrivateMessage(playerId, "Thank you for voting!")
 end
+
+CommandManager.Register({ "!y", "!n" }, Command_yn, {
+	admin = false,
+	help = "Used to vote yes (!y) or no (!n) when a vote is ongoing" .. "\n!y\n!n"
+})
