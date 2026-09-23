@@ -105,7 +105,7 @@ function AddSource {
         
         $content = [string]::Join("`n", @(
             "-- [$modTime] : $($relativeFolder)/$($File.Name)"
-            (Get-Content -Path $File.FullName -Raw)
+            (Get-Content -Path $File.FullName -Raw -Encoding UTF8)
         )) + "`n"
 
 		$script:ContentBuilder.Add($content)
@@ -252,7 +252,8 @@ if ($ContentBuilder.Count -eq 0) {
 } else {
 	Write-Host ""
 	Write-Host "Writing output to: $TargetOutputPath" -ForegroundColor Cyan
-	Set-Content -Path $TargetOutputPath -Value ([string]::Join("`n", $ContentBuilder)) -NoNewline
+	# UTF-8 without BOM; Set-Content on Windows PowerShell 5.1 writes ANSI and mangles non-ASCII text
+	[System.IO.File]::WriteAllText($TargetOutputPath, [string]::Join("`n", $ContentBuilder), (New-Object System.Text.UTF8Encoding $false))
 
 	Write-Host "========================================" -ForegroundColor Cyan
 	Write-Host "   BUILD SUCCESSFUL!" -ForegroundColor Green
