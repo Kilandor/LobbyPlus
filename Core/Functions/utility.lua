@@ -68,19 +68,3 @@ function toBoolean(val)
 	return false
 end
 
---debugging function
-function tableToString(tbl, indent)
-	indent = indent or 0
-	local str = string.rep("  ", indent) .. "{\n"
-	for k, v in pairs(tbl) do
-		local key = type(k) == "string" and string.format("%q", k) or "[" .. tostring(k) .. "]"
-		if type(v) == "table" then
-			str = str .. string.rep("  ", indent + 1) .. key .. " = " .. tableToString(v, indent + 1) .. ",\n"
-		else
-			local value = type(v) == "string" and string.format("%q", v) or tostring(v)
-			str = str .. string.rep("  ", indent + 1) .. key .. " = " .. value .. ",\n"
-		end
-	end
-	str = str .. string.rep("  ", indent) .. "}"
-	return str
-end

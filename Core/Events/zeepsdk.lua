@@ -15,18 +15,14 @@ function ChatApi_OnChatMessageReceived(playerId, username, message)
 	-- Command parsing section
 	-- Remove <noparse> tags
 	local clean_message = message:gsub("</?noparse>", "")
-	--sendLocalMessage("Cleaned Message: " .. clean_message) -- Debug
 	
 	-- Extract command and argument string
 	local cmd, args = clean_message:match("^(%S+)%s*(.*)$")
 	cmd = string.lower(cmd)
 	if not cmd then
-		--sendLocalMessage("Error: No command found.")
 		return
 	end
 	
-	--sendLocalMessage("Command: " .. cmd)
-	--sendLocalMessage("Arguments: " .. (args ~= "" and args or "No Arguments"))
 	
 	local parsed_args = {}
 	
@@ -35,20 +31,9 @@ function ChatApi_OnChatMessageReceived(playerId, username, message)
 		table.insert(parsed_args, quoted ~= '""' and quoted:sub(2, -2) or nil)
 		for word in non_quoted:gmatch '%S+' do
 			table.insert(parsed_args, word)
-			--sendLocalMessage("Inserted Arg: " .. word) -- Debug
 		end
 	end
 	
-	-- Debugging: Show parsed args after matching
-	--[[
-	if #parsed_args > 0 then
-		for i, arg in ipairs(parsed_args) do
-			sendLocalMessage("Parsed Arg " .. i .. ": " .. arg)
-		end
-	else
-		sendLocalMessage("No parsed arguments.")
-	end
-	]]--
 	-- End Command parsing section
 
 	-- Runs the registered command if it exists, is enabled, and the player has access

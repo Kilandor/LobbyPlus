@@ -3,14 +3,15 @@ function commandExists(cmd)
 	return CommandManager.Get(cmd) ~= nil
 end
 
--- Checks if a command is enabled in config.commands
+-- Checks if a command is enabled
+-- Commands are on unless config.commands explicitly sets them to false
 function commandEnabled(cmd)
 	for _, group in pairs(config.commands) do
-		if group[cmd] then
-			return true
+		if group[cmd] == false then
+			return false
 		end
 	end
-	return false
+	return true
 end
 
 -- Enable or Disables a command
