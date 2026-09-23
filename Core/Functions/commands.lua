@@ -4,8 +4,13 @@ function commandExists(cmd)
 end
 
 -- Checks if a command is enabled
--- Commands are on unless config.commands explicitly sets them to false
+-- Commands are on unless config.commands explicitly sets them to false,
+-- or they belong to a module that is disabled
 function commandEnabled(cmd)
+	local command = CommandManager.Get(cmd)
+	if command and not ModuleManager.IsEnabled(command.module) then
+		return false
+	end
 	for _, group in pairs(config.commands) do
 		if group[cmd] == false then
 			return false

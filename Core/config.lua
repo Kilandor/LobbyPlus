@@ -1,5 +1,5 @@
 -- Global variables don't modify
-local config = {
+config = {
 	level = {
 		authorTime = 0
 	},
@@ -22,7 +22,7 @@ local config = {
 	-- Per-module settings, config.modules.<ModuleName>
 	modules = {}
 }
-local global = {
+global = {
 	version = "1.0",
 	time = 0,
 	roundCounter = 0,

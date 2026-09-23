@@ -8,6 +8,7 @@
     "LevelApi",
     "ChatApi",
     "EventManager",
-    "CommandManager"
+    "CommandManager",
+    "ModuleManager"
   ]
 }

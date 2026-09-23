@@ -6,7 +6,7 @@ function Tips_OnLobbyTimer(time)
 	global.serverMessageParams.tip = tipsConfig.messages[tipsState.index]
 	global.serverMessageParams.tip_timer = time % tipsConfig.duration
 	
-	if config.updateServerOnTimer and config.messages.enabled.server and not tipsState.disabled then
+	if config.updateServerOnTimer and config.messages.enabled.server and not tipsState.paused then
 		setServerMessage(config.messages.server, 0)
 		if time % tipsConfig.duration == 0 then
 			tipsState.index = (tipsState.index % #tipsConfig.messages) + 1
@@ -15,9 +15,9 @@ function Tips_OnLobbyTimer(time)
 end
 
 function Tips_OnRoundEnded()
-	tipsState.disabled = true
+	tipsState.paused = true
 end
 
 function Tips_OnLevelLoaded()
-	tipsState.disabled = false
+	tipsState.paused = false
 end

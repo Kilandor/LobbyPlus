@@ -1,20 +1,21 @@
-EventManager.Register("RoomService_OnPlayerSetTime", "Leaderboard_OnPlayerSetTime")
-EventManager.Register("RoomService_OnLobbyTimer", "Leaderboard_OnLobbyTimer")
-EventManager.Register("RacingApi_OnLevelLoaded", "Leaderboard_OnLevelLoaded")
+local lbConfig, lbState = ModuleManager.Register("Leaderboard", {
+	label = "Leaderboard",
+	description = "Colored usernames, medal times and position change arrows on the leaderboard"
+})
 
-config.modules.Leaderboard = {}
+EventManager.Register("RoomService_OnPlayerSetTime", "Leaderboard_OnPlayerSetTime", "Leaderboard")
+EventManager.Register("RoomService_OnLobbyTimer", "Leaderboard_OnLobbyTimer", "Leaderboard")
+EventManager.Register("RacingApi_OnLevelLoaded", "Leaderboard_OnLevelLoaded", "Leaderboard")
 
 -- Enable colored usernames on leaderboard
-config.modules.Leaderboard.showUsername = true
+lbConfig.showUsername = true
 -- Enable AT, Gold, Silver, Bronze, None colored times on leaderbaord
-config.modules.Leaderboard.showMedals = true
+lbConfig.showMedals = true
 
 -- Leaderboard module state
 -- Reset fields in place (Leaderboard_ResetState), don't replace this table
-global.modules.Leaderboard = {
-	playerPositions = {},
-	playerTimes = {},
-	playerInfo = {},
-	resetTimers = {},
-	overridesDisabled = false
-}
+lbState.playerPositions = {}
+lbState.playerTimes = {}
+lbState.playerInfo = {}
+lbState.resetTimers = {}
+lbState.overridesDisabled = false

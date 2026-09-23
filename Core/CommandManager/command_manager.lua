@@ -1,4 +1,4 @@
-local CommandManager = {}
+CommandManager = {}
 
 -- Lookup of command name -> command entry (aliases share the same entry)
 CommandManager.Commands = {}
@@ -8,7 +8,8 @@ CommandManager.Order = {}
 -- Registers a command handler
 -- names: a command name or a table of names/aliases, e.g. {"!coin", "coin?"}
 -- handler: function(playerId, username, message, parsed_args, cmd)
--- options: { admin = true|false, help = "Help text shown by !help" }
+-- options: { admin = true|false, help = "Help text shown by !help", module = "ModuleName" }
+-- A command with a module is only available while that module is enabled
 function CommandManager.Register(names, handler, options)
 	if type(names) == "string" then
 		names = { names }
@@ -24,7 +25,8 @@ function CommandManager.Register(names, handler, options)
 		names = names,
 		handler = handler,
 		admin = options.admin == true,
-		help = options.help
+		help = options.help,
+		module = options.module
 	}
 
 	for _, name in ipairs(names) do

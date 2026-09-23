@@ -1,21 +1,22 @@
-EventManager.Register("RoomService_OnLobbyTimer", "Tips_OnLobbyTimer")
-EventManager.Register("RacingApi_OnRoundEnded", "Tips_OnRoundEnded")
-EventManager.Register("RacingApi_OnLevelLoaded", "Tips_OnLevelLoaded")
+local tipsConfig, tipsState = ModuleManager.Register("Tips", {
+	label = "Tips",
+	description = "Rotating tips shown in the server message"
+})
+
+EventManager.Register("RoomService_OnLobbyTimer", "Tips_OnLobbyTimer", "Tips")
+EventManager.Register("RacingApi_OnRoundEnded", "Tips_OnRoundEnded", "Tips")
+EventManager.Register("RacingApi_OnLevelLoaded", "Tips_OnLevelLoaded", "Tips")
 
 -- Tips module state
-global.modules.Tips = {
-	-- Server message can error if changed during round end, so tips pause until the next level
-	disabled = false,
-	index = 1
-}
-
-config.modules.Tips = {}
+-- Server message can error if changed during round end, so tips pause until the next level
+tipsState.paused = false
+tipsState.index = 1
 
 -- How long till we rotate the tips, in seconds
-config.modules.Tips.duration = 25
+tipsConfig.duration = 25
 
 -- Message array of tips to use
-config.modules.Tips.messages = {
+tipsConfig.messages = {
 	"Wanna express yourself more in chat? Try use emotes like :Yannicsmile: " .. "-> Written like <color=#00FFFF>:emotename:</color> (Try to replace <color=#00FFFF>emotename</color> with the word <color=#00FFFF>smile</color>)<br><br>",
 	"Did you know you can change your <color=#00FFFF>Chat Color</color> in " .. "<color=#FFFF00>Settings > Online</color>? (Takes effect on rejoin or next map)<br><br><br>",
 	"<color=#FFFF00>Braking</color> in the air <b>only</b> stops your rotation " .. "(not if you have a glider).<br><br><br><br>",
@@ -34,5 +35,5 @@ config.modules.Tips.messages = {
 }
 
 -- Provide the first tip until the timer starts updating it
-global.serverMessageParams.tip = config.modules.Tips.messages[1]
+global.serverMessageParams.tip = tipsConfig.messages[1]
 global.serverMessageParams.tip_timer = 0
