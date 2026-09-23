@@ -89,7 +89,7 @@ SettingsManager.Register("Lobby", lobbyConfig, {
 	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
 	{ key = "voteSkip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
 	{ key = "voteSkipPercent", type = "int", label = "Voteskip percent", min = 1, max = 100, onChange = applyVoteskip },
-	{ key = "pointsDistribution", type = "list", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
+	{ key = "pointsDistribution", type = "list", itemType = "int", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
 	{ key = "pointsBaseline", type = "int", label = "Points baseline", help = "Lowest points for finishing", onChange = applyPoints },
 	{ key = "dnfPoints", type = "int", label = "DNF points", onChange = applyPoints },
 	{ key = "dynamicTime", type = "bool", label = "Dynamic round time", help = "Round length from the AT, applies next level" },

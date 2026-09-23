@@ -14,6 +14,11 @@ function OnLoad()
 	Zua.ListenTo("RacingApi_OnRoundEnded")
 	Zua.ListenTo("RacingApi_OnLevelLoaded")
 	
+	-- Config window
+	if SOAP then
+		Zua.ListenTo("SOAP_OnEvent")
+	end
+	
 	-- Clear the logger on start.
 	RoomService.ClearLogger()
 	
@@ -21,6 +26,9 @@ function OnLoad()
 	
 	-- Apply settings of every enabled module (lobby name, voteskip, server message, ...)
 	ModuleManager.Startup()
+	
+	-- Create the config window (starts closed, opened with !config)
+	ConfigWindow_Load()
 	
 	-- Show a local message to indicate we loaded succesfully.
 	sendLocalMessage(config.messages.load, "green")
@@ -31,6 +39,9 @@ end
 function OnUnload()
 	-- Let every enabled module reset what it changed (voteskip, points, server message, lobby name, ...)
 	ModuleManager.Shutdown()
+	
+	-- SOAP rejects a duplicate window id, so it has to go before a reload
+	ConfigWindow_Remove()
 	
 	--Show a local message to indicate we unloaded succesfully.
 	sendLocalMessage(config.messages.unload, "red")

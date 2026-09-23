@@ -19,6 +19,13 @@ end
 local logs = {}
 Zua = { LogInfo = function(m) end, LogWarning = function(m) table.insert(logs, "WARN " .. m) end,
         LogError = function(m) table.insert(logs, "ERR " .. m) end, ListenTo = function() end }
+-- SOAP stub keeps loaded windows and rejects duplicate ids like the real one
+local soapWindows, soapOpen = {}, {}
+SOAP = {
+	LoadWindow = function(w) assert(not soapWindows[w.id], "duplicate window " .. w.id); soapWindows[w.id] = w end,
+	Remove = function(id) soapWindows[id] = nil end,
+	Open = function(id) soapOpen[id] = true end, Close = function() end, Toggle = function() end
+}
 RoomService = stubApi("RoomService"); ChatApi = stubApi("ChatApi"); LevelApi = stubApi("LevelApi"); DedicatedLobby = stubApi("DedicatedLobby")
 
 dofile(arg[1])
@@ -115,7 +122,43 @@ RoomService.SetVoteskipPercentage = function() vsCalls = vsCalls + 1 end
 SettingsManager.Set("Lobby", "voteSkipPercent", 70)
 check("onChange applies setting", vsCalls == 1)
 
+-- Config window
+local win = soapWindows["lobbyplus.config"]
+check("config window loaded on start", win ~= nil)
+local ids, dupes, missing = {}, 0, 0
+local function walk(list)
+	for _, c in ipairs(list or {}) do
+		if not c.id or not c.type then missing = missing + 1 end
+		if c.id then if ids[c.id] then dupes = dupes + 1 end ids[c.id] = c end
+		walk(c.children)
+		for _, t in ipairs(c.tabs or {}) do walk(t.children) end
+	end
+end
+walk(win.controls)
+check("window controls have unique ids", dupes == 0 and missing == 0)
+check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 5 and win.controls[1].tabs[2].label == "Commands")
+check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit")
+check("list setting joined by lines", ids["s|Lobby|names"].value == "Stream Engaged!")
+
+SOAP_OnEvent("lobbyplus.config", "m|Leaderboard", "ValueChanged", false)
+check("module checkbox disables module", not ModuleManager.IsEnabled("Leaderboard"))
+SOAP_OnEvent("lobbyplus.config", "m|Leaderboard", "ValueChanged", true)
+SOAP_OnEvent("lobbyplus.config", "c|!coin", "ValueChanged", false)
+check("command checkbox toggles command", not commandEnabled("!coin"))
+SOAP_OnEvent("lobbyplus.config", "s|Lobby|voteSkipPercent", "ValueChanged", 55)
+check("numeric applies immediately", config.modules.Lobby.voteSkipPercent == 55)
+SOAP_OnEvent("lobbyplus.config", "s|Lobby|pointsDistribution", "TextChanged", "10\n5\n\n")
+check("text edit waits for tick", config.modules.Lobby.pointsDistribution[1] == 32)
+RoomService_OnLobbyTimer(40)
+check("list applied on tick as numbers", config.modules.Lobby.pointsDistribution[1] == 10 and #config.modules.Lobby.pointsDistribution == 2)
+SOAP_OnEvent("lobbyplus.config", "s|Core|hostName", "TextChanged", "Bot")
+RoomService_OnLobbyTimer(39)
+check("text applied on tick", config.hostName == "Bot")
+check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
+
 check("unload runs", (pcall(OnUnload)))
+check("unload removes config window", soapWindows["lobbyplus.config"] == nil)
+check("reload works (no duplicate window)", (pcall(OnLoad)))
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

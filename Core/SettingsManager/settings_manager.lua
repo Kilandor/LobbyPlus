@@ -11,6 +11,7 @@ SettingsManager.Types = { bool = true, int = true, number = true, text = true, c
 -- Registers settings for a group
 -- root: the table the keys live in (config for Core, config.modules.<Name> for modules)
 -- list: { { key = "a.b", type = "bool|int|number|text|color|list", label = "", help = "", min = 0, max = 10, onChange = function(value) end }, ... }
+-- list settings can set itemType = "int"|"number" to hold numbers instead of text
 -- key can be a dotted path into nested tables, e.g. "welcome.enabled"
 function SettingsManager.Register(group, root, list)
 	if not SettingsManager.Groups[group] then
@@ -71,6 +72,14 @@ function SettingsManager.Validate(setting, value)
 		end
 	elseif t == "list" then
 		if type(value) ~= "table" then return nil, "expected a list" end
+		if setting.itemType == "int" or setting.itemType == "number" then
+			local converted = {}
+			for i, item in ipairs(value) do
+				converted[i] = tonumber(item)
+				if not converted[i] then return nil, "'" .. tostring(item) .. "' is not a number" end
+			end
+			value = converted
+		end
 	end
 	return value
 end
