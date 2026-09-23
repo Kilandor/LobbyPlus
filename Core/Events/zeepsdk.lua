@@ -142,7 +142,7 @@ function RacingApi_OnLevelLoaded()
 				hostName = config.messages.hostname.roundsBetweenStream
 			end
 			local message
-			if config.messages.override.roundsBetween then
+			if config.messages.override.roundsBetweenStream then
 				message = config.messages.override.roundsBetweenStream
 			else
 				message = config.messages.roundsBetweenStream[RoomService.GenerateRandomNumber(1, #config.messages.roundsBetweenStream)]

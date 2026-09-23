@@ -6,13 +6,17 @@ function Command_settime(playerId, username, message, parsed_args, cmd)
 	if (parsed_args[1] == "dynamic") then
 		config.round.dynamicTime = true
 	elseif parsed_args[1] == "static" then
-		if #parsed_args < 2 then
+		local staticTime = tonumber(parsed_args[2])
+		if not staticTime or staticTime <= 0 then
 			sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 			return
 		end
 		config.round.dynamicTime = false
 		-- Sets the time of a round if not using dynamicTime, in seconds
-		config.round.staticTime = tonumber(parsed_args[2])
+		config.round.staticTime = staticTime
+	else
+		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
+		return
 	end
 	sendPrivateMessage(playerId, "Round timer updated. (takes effect next round)")
 end
