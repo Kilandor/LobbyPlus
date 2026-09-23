@@ -1,0 +1,252 @@
+<#
+.SYNOPSIS
+	Builds a single Lua executable by amalgamating source files.
+.DESCRIPTION
+	Scans the directory recursively for .lua files, applies priority sorting
+	(EventManager -> Core/Config -> Other Configs -> Commands -> Modules/Other),
+	and combines them into one output file inside the hidden '.build' folder.
+.PARAMETER OutputFile
+	The name of the final combined lua file inside '.build'. Defaults to 'LobbyPlus.lua'.
+#>
+
+param(
+	[string]$OutputFile = "LobbyPlus.lua",
+	[switch]$NoExitPause = $false
+)
+
+$ErrorActionPreference = "Stop"
+
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "   Lua Project Builder" -ForegroundColor Cyan
+Write-Host "   Starting at: $PWD" -ForegroundColor Yellow
+Write-Host "========================================" -ForegroundColor Cyan
+
+# --- OUTPUT PATH SETUP ---
+$BuildDir = Join-Path $PWD ".build"
+if (-not (Test-Path $BuildDir)) {
+	New-Item -ItemType Directory -Path $BuildDir | Out-Null
+}
+$TargetOutputPath = Join-Path $BuildDir $OutputFile
+$RootPath = $PWD.Path
+
+# --- HELPER FUNCTIONS ---
+
+function DebugLog {
+	param(
+		[Parameter(Mandatory = $true)][string]$Message,
+		[switch]$Red,
+		[switch]$NoNewline
+	)
+	$color = if ($Red) { "Red" } else { "DarkGray" }
+	$prefix = if ($Red) { "[ERR] " } else { "[INFO] " }
+	if ($NoNewline) {
+		Write-Host "$prefix$Message" -ForegroundColor $color -NoNewline
+	} else {
+		Write-Host "$prefix$Message" -ForegroundColor $color
+	}
+}
+
+# Returns $true if any path segment starts with a dot (hidden folder), e.g. .git, .idea, .build
+function Test-HasHiddenSegment {
+	param([string]$FullPath)
+	foreach ($segment in ($FullPath -split '\\')) {
+		if ($segment -match '^\.') { return $true }
+	}
+	return $false
+}
+
+# Builds a friendly label using the immediate two folder levels relative to project root,
+# e.g. "Core/EventManager", "Commands/Admin", "Modules" (if only one level deep), or "Root".
+function Get-FriendlyPath {
+	param(
+		[Parameter(Mandatory = $true)][string]$FullName,
+		[Parameter(Mandatory = $true)][string]$RootPath
+	)
+
+	$full = $FullName
+	$root = $RootPath.TrimEnd('\')
+
+	if ($full.ToLower().StartsWith($root.ToLower())) {
+		$relative = $full.Substring($root.Length).TrimStart('\')
+	} else {
+		$relative = $full
+	}
+
+	$parts = $relative -split '\\'
+	# Drop the filename itself; keep only folder segments.
+	$folderParts = $parts[0..($parts.Length - 2)]
+
+	if ($folderParts.Length -eq 0) {
+		return "Root"
+	} elseif ($folderParts.Length -eq 1) {
+		return $folderParts[0]
+	} else {
+		return "$($folderParts[0])/$($folderParts[1])"
+	}
+}
+
+function AddSource {
+	param(
+		[Parameter(Mandatory = $true)]$File,
+		[Parameter(Mandatory = $true)][string]$Label
+	)
+	try {
+		if (-not (Test-Path $File.FullName)) {
+			Write-Host "   [WARN] File not found: $($File.Name)" -ForegroundColor Yellow
+			return
+		}
+		$relativeFolder = Get-FriendlyPath -FullName $File.FullName -RootPath $RootPath
+
+        $filePath = $File.FullName          # Get full path to access properties
+        $fileObj  = Get-Item -Path $filePath # Creates an object containing file metadata (modified date)
+        
+        # Format the modified time as a string (e.g., "2023-10-27 14:30")
+        $modTime = $fileObj.LastWriteTime.ToString('yyyy-MM-dd HH:mm')
+        
+        $content = [string]::Join("`n", @(
+            "-- [$modTime] : $($relativeFolder)/$($File.Name)"
+            (Get-Content -Path $File.FullName -Raw)
+        )) + "`n"
+
+		$script:ContentBuilder.Add($content)
+		Write-Host "   > $Label : $($File.Name)" -ForegroundColor Gray
+	} catch {
+		Write-Host "   [ERROR] Failed to load: $($File.Name) - $($_.Exception.Message)" -ForegroundColor Red
+	}
+}
+
+# --- GATHER ALL LUA FILES ONCE, FILTER HIDDEN FOLDERS ---
+Write-Host "[1/6] Scanning project for .lua files..." -ForegroundColor Magenta
+
+$AllLuaFiles = Get-ChildItem -Path . -Recurse -Filter "*.lua" -File |
+	Where-Object {
+		$relative = $_.FullName.Substring($RootPath.Length).TrimStart('\')
+
+		# Skip files sitting directly in the project root (no subfolder).
+		if ($relative -notmatch '\\') {
+			DebugLog "Skipping root-level file: $relative"
+			return $false
+		}
+
+		$isHidden = Test-HasHiddenSegment -FullPath $relative
+		if ($isHidden) {
+			DebugLog "Skipping hidden-path file: $relative"
+		}
+		return -not $isHidden
+	}
+
+DebugLog "Total .lua files found (after hidden-folder filtering): $($AllLuaFiles.Count)"
+
+# --- 1. EVENT MANAGER: event_manager.lua inside a "Core" folder, absolute highest priority ---
+Write-Host "[2/6] Searching for EventManager..." -ForegroundColor Magenta
+$EventManagerFile = $AllLuaFiles | Where-Object {
+	$_.Name -ieq "event_manager.lua" -and ($_.FullName.ToLower() -match '\\core\\')
+}
+
+# --- 2. CORE CONFIG: Core\config.lua specifically (highest config priority) ---
+Write-Host "[3/6] Searching for Core Config..." -ForegroundColor Green
+$coreConfigFiles = $AllLuaFiles | Where-Object {
+	$_.Name -ieq "config.lua" -and ($_.FullName.ToLower() -match '\\core\\')
+}
+
+# --- 3. OTHER CONFIGS: any other config.lua (module-level configs etc.) ---
+Write-Host "[4/6] Searching for Other Configs..." -ForegroundColor Green
+$coreConfigNames = $coreConfigFiles | ForEach-Object { $_.FullName }
+$otherConfigFiles = $AllLuaFiles | Where-Object {
+	$_.Name -ieq "config.lua" -and ($coreConfigNames -notcontains $_.FullName)
+}
+
+# --- 4. COMMANDS: any file under a "Commands" folder ---
+Write-Host "[5/6] Searching for Command Files..." -ForegroundColor Green
+$commandFiles = $AllLuaFiles | Where-Object {
+	$isEventMgr = $EventManagerFile -contains $_
+	$isConfig   = $_.Name -ieq "config.lua"
+	($_.FullName.ToLower() -match '\\commands\\') -and -not $isEventMgr -and -not $isConfig
+}
+
+# --- 5. EVERYTHING ELSE: Modules and any other remaining files ---
+Write-Host "[6/6] Searching for Other/Module Files..." -ForegroundColor Green
+$handledPaths = @()
+$handledPaths += $EventManagerFile | ForEach-Object { $_.FullName }
+$handledPaths += $coreConfigFiles | ForEach-Object { $_.FullName }
+$handledPaths += $otherConfigFiles | ForEach-Object { $_.FullName }
+$handledPaths += $commandFiles | ForEach-Object { $_.FullName }
+
+$OtherFiles = $AllLuaFiles | Where-Object { $handledPaths -notcontains $_.FullName }
+
+# --- COMBINE LOGIC ---
+$script:ContentBuilder = [System.Collections.Generic.List[string]]::new()
+
+Write-Host ""
+Write-Host "=== SUMMARY ===" -ForegroundColor Yellow
+Write-Host "EventManager Found: $($EventManagerFile.Count)" -ForegroundColor Yellow
+Write-Host "Core Config Found: $($coreConfigFiles.Count)" -ForegroundColor Yellow
+Write-Host "Other Configs Found: $($otherConfigFiles.Count)" -ForegroundColor Yellow
+Write-Host "Command Files Found: $($commandFiles.Count)" -ForegroundColor Yellow
+Write-Host "Other/Module Files Found: $($OtherFiles.Count)" -ForegroundColor Yellow
+Write-Host ""
+
+# --- ORDER OF OPERATIONS ---
+
+# Step A: EventManager (Absolute Highest Priority)
+if ($EventManagerFile.Count -gt 0) {
+	Write-Host "[1/5] Loading EventManager..." -ForegroundColor Magenta
+	foreach ($e in $EventManagerFile | Sort-Object FullName) {
+		AddSource $e (Get-FriendlyPath -FullName $e.FullName -RootPath $RootPath)
+	}
+}
+
+# Step B: Core Config (Core\config.lua first, absolute priority among configs)
+if ($coreConfigFiles.Count -gt 0) {
+	Write-Host "[2/5] Loading Core Config..." -ForegroundColor Green
+	foreach ($c in $coreConfigFiles | Sort-Object FullName) {
+		AddSource $c (Get-FriendlyPath -FullName $c.FullName -RootPath $RootPath)
+	}
+}
+
+# Step C: Other Configs (every other config.lua found anywhere)
+if ($otherConfigFiles.Count -gt 0) {
+	Write-Host "[3/5] Loading Other Configs..." -ForegroundColor Green
+	foreach ($c in $otherConfigFiles | Sort-Object FullName) {
+		AddSource $c (Get-FriendlyPath -FullName $c.FullName -RootPath $RootPath)
+	}
+}
+
+# Step D: Commands
+if ($commandFiles.Count -gt 0) {
+	Write-Host "[4/5] Loading Commands..." -ForegroundColor Green
+	foreach ($f in $commandFiles | Sort-Object FullName) {
+		AddSource $f (Get-FriendlyPath -FullName $f.FullName -RootPath $RootPath)
+	}
+}
+
+# Step E: Everything else (Modules / Other)
+if ($OtherFiles.Count -gt 0) {
+	Write-Host "[5/5] Loading Modules/Other..." -ForegroundColor Green
+	foreach ($f in $OtherFiles | Sort-Object FullName) {
+		AddSource $f (Get-FriendlyPath -FullName $f.FullName -RootPath $RootPath)
+	}
+}
+
+# --- FINALIZE ---
+
+if ($ContentBuilder.Count -eq 0) {
+	Write-Host "No Lua files found to build." -ForegroundColor Red
+	if (-not $NoExitPause) {
+        Read-Host "Press Enter to exit"
+    }
+} else {
+	Write-Host ""
+	Write-Host "Writing output to: $TargetOutputPath" -ForegroundColor Cyan
+	Set-Content -Path $TargetOutputPath -Value ([string]::Join("`n", $ContentBuilder)) -NoNewline
+
+	Write-Host "========================================" -ForegroundColor Cyan
+	Write-Host "   BUILD SUCCESSFUL!" -ForegroundColor Green
+	Write-Host "   Output: .build\$OutputFile" -ForegroundColor Yellow
+	Write-Host "========================================" -ForegroundColor Cyan
+
+    if (-not $NoExitPause) {
+        Read-Host "Press Enter to exit"
+    }
+
+}

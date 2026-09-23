@@ -1,0 +1,12 @@
+{
+  "runtime.version": "Lua 5.2",
+  "diagnostics.globals": [
+    "global",
+    "Zua",
+    "RoomService",
+    "config",
+    "LevelApi",
+    "ChatApi",
+    "EventManager"
+  ]
+}
