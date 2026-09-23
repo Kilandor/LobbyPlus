@@ -18,7 +18,9 @@ local config = {
 		override = {}
 	},
 	colors = {},
-	voting = {}
+	voting = {},
+	-- Per-module settings, config.modules.<ModuleName>
+	modules = {}
 }
 local global = {
 	version = "1.0",
@@ -40,6 +42,10 @@ local global = {
 		},
 		playlistIndex = 0
 	},
+	-- Per-module runtime state, global.modules.<ModuleName>
+	modules = {},
+	-- Extra {placeholders} for the server message, filled in by modules (e.g. Tips sets {tip})
+	serverMessageParams = {},
 	shutdownCode = string.format("%04d", RoomService.GenerateRandomNumber(1, 9999))
 }
 -- End Globals
@@ -129,11 +135,6 @@ config.lobby.showTrack = true
 config.lobby.voteSkip = true
 -- Voteskip percentage
 config.lobby.voteSkipPercent = 60
-
--- Enable colored usernames on leaderboard
-config.lobby.leaderboardUsername = true
--- Enable AT, Gold, Silver, Bronze, None colored times on leaderbaord
-config.lobby.leaderboardMedals = true
 
 
 ----------------------------------------

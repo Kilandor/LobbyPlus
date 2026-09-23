@@ -1,3 +1,35 @@
+local lbConfig = config.modules.Leaderboard
+local lbState = global.modules.Leaderboard
+
+----------------------------------------
+-- Clears all per-level leaderboard state
+function Leaderboard_ResetState()
+	lbState.playerPositions = {}
+	lbState.playerTimes = {}
+	lbState.playerInfo = {}
+	lbState.resetTimers = {}
+	lbState.overridesDisabled = false
+end
+
+----------------------------------------
+-- Returns the colored username override, or "" if disabled
+function Leaderboard_FormatName(chatColor, fullName)
+	if not lbConfig.showUsername then
+		return ""
+	end
+	return "<nobr><color=" .. chatColor .. ">" .. fullName .. "</color></nobr>"
+end
+
+----------------------------------------
+-- Sets the normal leaderboard override (after the arrow timer runs out)
+function Leaderboard_SetNormalOverride(steamID, time, chatColor, fullName)
+	local timeOverride = ""
+	if lbConfig.showMedals then
+		timeOverride = getMedalTime(time)
+	end
+	RoomService.SetPlayerLeaderboardOverrides(steamID, timeOverride, Leaderboard_FormatName(chatColor, fullName), "", "", "")
+end
+
 ----------------------------------------
 -- Helper function: Calculates the medal time display for an entry
 function getMedalTime(time)

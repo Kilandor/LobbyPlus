@@ -1,15 +1,21 @@
 EventManager.Register("RoomService_OnLobbyTimer", "Tips_OnLobbyTimer")
+EventManager.Register("RacingApi_OnRoundEnded", "Tips_OnRoundEnded")
+EventManager.Register("RacingApi_OnLevelLoaded", "Tips_OnLevelLoaded")
 
-global.tips = {
+-- Tips module state
+global.modules.Tips = {
+	-- Server message can error if changed during round end, so tips pause until the next level
 	disabled = false,
 	index = 1
 }
 
--- How long till we rotate the tips
-config.tipDuration = 25
+config.modules.Tips = {}
+
+-- How long till we rotate the tips, in seconds
+config.modules.Tips.duration = 25
 
 -- Message array of tips to use
-config.messages.tips = {
+config.modules.Tips.messages = {
 	"Wanna express yourself more in chat? Try use emotes like :Yannicsmile: " .. "-> Written like <color=#00FFFF>:emotename:</color> (Try to replace <color=#00FFFF>emotename</color> with the word <color=#00FFFF>smile</color>)<br><br>",
 	"Did you know you can change your <color=#00FFFF>Chat Color</color> in " .. "<color=#FFFF00>Settings > Online</color>? (Takes effect on rejoin or next map)<br><br><br>",
 	"<color=#FFFF00>Braking</color> in the air <b>only</b> stops your rotation " .. "(not if you have a glider).<br><br><br><br>",
@@ -26,3 +32,7 @@ config.messages.tips = {
 	"<color=#f0a365>Freckles</color> is the name of <color=#ffcc00>R0nanCs'</color> pet lizard. He rules the world<br><br><br><br>",
 	"Did you know that you can change your camera? On keyboard it's bound on <color=#ff0000>C</color> as a default. You need to rebind it for controller. Just have a look in <color=#FFFF00>Settings > Input Bindings</color> <br><br><br>"
 }
+
+-- Provide the first tip until the timer starts updating it
+global.serverMessageParams.tip = config.modules.Tips.messages[1]
+global.serverMessageParams.tip_timer = 0

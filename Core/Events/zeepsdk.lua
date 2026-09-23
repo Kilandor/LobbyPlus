@@ -70,8 +70,6 @@ end
 function RacingApi_OnRoundEnded()
 	EventManager.Invoke("RacingApi_OnRoundEnded")
 	
-	global.tips.disabled = true
-	
 	if config.messages.enabled.roundEnd then
 		sendChatMessage(config.messages.roundEnd[RoomService.GenerateRandomNumber(1, #config.messages.roundEnd)], config.colors.roundEnd)
 	end
@@ -83,14 +81,6 @@ function RacingApi_OnLevelLoaded()
 	
 	--Clear the logger (we are not using it be we need it for events)
 	RoomService.ClearLogger()
-	
-	global.tips.disabled = false
-	global.playerPositions = {}
-	global.playerTimes = {}
-	global.playerInfo = {}
-	global.lastImprovement = nil
-	global.leaderboardResetTimers = {}
-	global.leaderboardOverridesDisabled = false
 	
 	if global.voting.inProgress then
 		if global.voting.voteEnds > 0 then
