@@ -38,7 +38,7 @@ end
 -- Just a wrapper mostly to pass the extraParams
 function handleVotingMessage(message, server, duration)
 	local extraParams = {
-		vote_reason = playlist["name"],
+		vote_reason = global.voting.playlistName,
 		votes_yes = global.voting.votes.yes,
 		votes_no = global.voting.votes.no,
 		votes_needed = math.floor(((RoomService.GetPlayerCount() * config.voting.playlistPercent) / 100) + 0.5),

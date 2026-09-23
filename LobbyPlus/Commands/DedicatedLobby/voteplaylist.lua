@@ -14,6 +14,7 @@ function Command_voteplaylist(playerId, username, message, parsed_args, cmd)
 		return
 	end
 	global.voting.playlistIndex = pageIndex
+	global.voting.playlistName = playlist.name
 	global.voting.inProgress = true
 	global.voting.voteEnds = config.voting.voteDuration
 	handleVotingMessage(config.messages.server_voting_playlist, true, 0)
