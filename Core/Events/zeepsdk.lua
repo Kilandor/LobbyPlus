@@ -1,27 +1,30 @@
 ----------------------------------------
 -- Called when a player sends a message
 function ChatApi_OnChatMessageReceived(playerId, username, message)
-	EventManager.Invoke("ChatApi_OnChatMessageReceived", playerId, username, message)
 	-- Sometimes this is triggered multiple times, this prevents processing it multiple times
-	if global.lastReceived.message == message and global.lastReceived.playerId == playerId and global.time > time then
+	-- Lobby timer counts down, so a repeat is ignored while still in the same second
+	local last = global.lastReceived
+	if last.message == message and last.playerId == playerId and global.time > last.time then
 		return
 	end
-	global.lastReceived.message = {
+	global.lastReceived = {
 		message = message,
 		playerId = playerId,
 		time = global.time - 1 --gives messages a 1 second cooldown
 	}
-	
+
+	EventManager.Invoke("ChatApi_OnChatMessageReceived", playerId, username, message)
+
 	-- Command parsing section
 	-- Remove <noparse> tags
 	local clean_message = message:gsub("</?noparse>", "")
-	
+
 	-- Extract command and argument string
 	local cmd, args = clean_message:match("^(%S+)%s*(.*)$")
-	cmd = string.lower(cmd)
 	if not cmd then
 		return
 	end
+	cmd = string.lower(cmd)
 	
 	local parsed_args = {}
 	
