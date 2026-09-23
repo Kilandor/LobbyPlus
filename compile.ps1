@@ -255,6 +255,51 @@ if ($ContentBuilder.Count -eq 0) {
 	# UTF-8 without BOM; Set-Content on Windows PowerShell 5.1 writes ANSI and mangles non-ASCII text
 	[System.IO.File]::WriteAllText($TargetOutputPath, [string]::Join("`n", $ContentBuilder), (New-Object System.Text.UTF8Encoding $false))
 
+	# --- SYNTAX CHECK (optional) ---
+	# Parses the output with Lua 5.2 (matches MoonSharp) without running it; game APIs are not needed.
+	# Looks for .tools\lua52\luac52.exe, then luac52/luac on PATH. Skipped if none are found.
+	$Luac = $null
+	$LocalLuac = Join-Path $RootPath ".tools\lua52\luac52.exe"
+	if (Test-Path $LocalLuac) {
+		$Luac = $LocalLuac
+	} else {
+		foreach ($name in @("luac52", "luac")) {
+			$cmd = Get-Command $name -ErrorAction SilentlyContinue
+			if ($cmd) { $Luac = $cmd.Source; break }
+		}
+	}
+
+	if ($Luac) {
+		Write-Host "Syntax check: $Luac" -ForegroundColor Cyan
+		$luacOutput = & $Luac -p $TargetOutputPath 2>&1 | ForEach-Object { "$_" }
+		if ($LASTEXITCODE -ne 0) {
+			Write-Host "========================================" -ForegroundColor Red
+			Write-Host "   SYNTAX ERROR" -ForegroundColor Red
+			foreach ($line in $luacOutput) {
+				Write-Host "   $line" -ForegroundColor Red
+				# Map the combined file's line number back to the source file using the "-- [time] : path" headers
+				if ($line -match ':(\d+):') {
+					$errLine = [int]$Matches[1]
+					$outLines = [System.IO.File]::ReadAllLines($TargetOutputPath)
+					for ($i = [Math]::Min($errLine, $outLines.Length) - 1; $i -ge 0; $i--) {
+						if ($outLines[$i] -match '^-- \[[^\]]*\] : (.+)$') {
+							Write-Host "   -> $($Matches[1]) line $($errLine - ($i + 1))" -ForegroundColor Yellow
+							break
+						}
+					}
+				}
+			}
+			Write-Host "========================================" -ForegroundColor Red
+			if (-not $NoExitPause) {
+				Read-Host "Press Enter to exit"
+			}
+			exit 1
+		}
+		Write-Host "Syntax check passed." -ForegroundColor Green
+	} else {
+		Write-Host "Syntax check skipped (luac not found; see .tools\lua52\luac52.exe)" -ForegroundColor DarkGray
+	}
+
 	Write-Host "========================================" -ForegroundColor Cyan
 	Write-Host "   BUILD SUCCESSFUL!" -ForegroundColor Green
 	Write-Host "   Output: .build\$OutputFile" -ForegroundColor Yellow
