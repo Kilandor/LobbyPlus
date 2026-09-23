@@ -23,7 +23,6 @@ function ChatApi_OnChatMessageReceived(playerId, username, message)
 		return
 	end
 	
-	
 	local parsed_args = {}
 	
 	-- Match quoted arguments OR normal words while keeping order
