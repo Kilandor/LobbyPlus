@@ -10,5 +10,6 @@ end
 
 CommandManager.Register("!changeplaylist", Command_changeplaylist, {
 	admin = true,
+	module = "DedicatedLobby",
 	help = "Changes the playlist to another, use !listplaylists to get the ID to use" .. "\n!changeplaylist <\"index\">" .. "\nExample\t!changeplaylist 13"
 })

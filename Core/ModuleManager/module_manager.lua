@@ -12,8 +12,8 @@ ModuleManager.Order = {}
 --   label = "Display name",
 --   description = "Short description",
 --   enabled = true|false (default true),
---   onEnable = function() end, -- called when the module is turned on at runtime
---   onDisable = function() end -- called when the module is turned off at runtime
+--   onEnable = function() end, -- applies the module's settings: on script load and when turned on at runtime
+--   onDisable = function() end -- undoes them: on script unload and when turned off at runtime
 -- }
 -- Returns the module's config table and state table
 function ModuleManager.Register(name, options)
@@ -70,12 +70,38 @@ function ModuleManager.SetEnabled(name, enabled)
 	end
 	config.modules[name].enabled = enabled
 
-	local callback = enabled and module.onEnable or module.onDisable
-	if callback then
-		local success, err = pcall(callback)
-		if not success then
-			Zua.LogError("CRITICAL: Module " .. (enabled and "onEnable" or "onDisable") .. " failed for '" .. name .. "'. Error: " .. tostring(err))
+	ModuleManager.CallHook(name, enabled and "onEnable" or "onDisable")
+	return true
+end
+
+-- Calls a module's onEnable/onDisable safely
+function ModuleManager.CallHook(name, hook)
+	local callback = ModuleManager.Modules[name][hook]
+	if not callback then
+		return
+	end
+	local success, err = pcall(callback)
+	if not success then
+		Zua.LogError("CRITICAL: Module " .. hook .. " failed for '" .. name .. "'. Error: " .. tostring(err))
+	end
+end
+
+-- Called on script load, runs onEnable for every enabled module
+function ModuleManager.Startup()
+	for _, name in ipairs(ModuleManager.Order) do
+		if ModuleManager.IsEnabled(name) then
+			ModuleManager.CallHook(name, "onEnable")
 		end
 	end
-	return true
+end
+
+-- Called on script unload, runs onDisable for every enabled module (reverse order)
+-- Does not change the enabled setting
+function ModuleManager.Shutdown()
+	for i = #ModuleManager.Order, 1, -1 do
+		local name = ModuleManager.Order[i]
+		if ModuleManager.IsEnabled(name) then
+			ModuleManager.CallHook(name, "onDisable")
+		end
+	end
 end

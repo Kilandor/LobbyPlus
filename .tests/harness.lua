@@ -34,29 +34,30 @@ check("OnLoad runs", (pcall(OnLoad)))
 check("level load runs", (pcall(RacingApi_OnLevelLoaded)))
 check("lobby timer tick runs", (pcall(RoomService_OnLobbyTimer, 100)))
 check("round end runs", (pcall(RacingApi_OnRoundEnded)))
+check("player join runs", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "1", GetTaggedUsername = function() return "u" end })))
+check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
 check("Leaderboard registered", ModuleManager.Get("Leaderboard") ~= nil)
-check("Tips registered", ModuleManager.Get("Tips") ~= nil)
-check("module order", ModuleManager.Order[1] == "Leaderboard" and ModuleManager.Order[2] == "Tips")
+check("all modules registered", #ModuleManager.Order == 5 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby"))
 check("config table shared", config.modules.Leaderboard.showMedals == true)
 check("enabled by default", ModuleManager.IsEnabled("Leaderboard") and config.modules.Leaderboard.enabled == true)
 check("unknown/core counts as enabled", ModuleManager.IsEnabled(nil) and ModuleManager.IsEnabled("Nope"))
 
 -- Event gating: wrap handlers to count calls
 local hits = { lb = 0, tips = 0 }
-local lbOrig, tipsOrig = Leaderboard_OnLevelLoaded, Tips_OnLevelLoaded
+local lbOrig, tipsOrig = Leaderboard_OnLevelLoaded, ServerMessage_OnLevelLoaded
 Leaderboard_OnLevelLoaded = function() hits.lb = hits.lb + 1; lbOrig() end
-Tips_OnLevelLoaded = function() hits.tips = hits.tips + 1; tipsOrig() end
+ServerMessage_OnLevelLoaded = function() hits.tips = hits.tips + 1; tipsOrig() end
 
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("both listeners run when enabled", hits.lb == 1 and hits.tips == 1)
 
-ModuleManager.SetEnabled("Tips", false)
+ModuleManager.SetEnabled("ServerMessage", false)
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("disabled module skipped", hits.lb == 2 and hits.tips == 1)
 
-ModuleManager.SetEnabled("Tips", true)
+ModuleManager.SetEnabled("ServerMessage", true)
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("re-enabled module runs again", hits.lb == 3 and hits.tips == 2)
 
@@ -80,6 +81,29 @@ check("disabled module command hidden from list", not listCommands("123"):find("
 
 -- Existing commands unaffected
 check("core command still enabled", commandEnabled("!coin"))
+
+-- DedicatedLobby is off by default, its commands are blocked
+check("DedicatedLobby disabled by default", not ModuleManager.IsEnabled("DedicatedLobby") and not commandEnabled("!voteplaylist"))
+
+-- Voting overrides the server message and restores it after
+local serverMsg
+RoomService.SetServerMessage = function(m) serverMsg = m end
+ModuleManager.SetEnabled("DedicatedLobby", true)
+DedicatedLobby.GetPlaylistByIndex = function() return { name = "PL" } end
+CommandManager.Execute("!voteplaylist", "1", "u", "!voteplaylist 3", { "3" })
+check("vote shows in server message", serverMsg and serverMsg:find("PL", 1, true))
+global.modules.DedicatedLobby.voteEnds = 0
+RoomService_OnLobbyTimer(50)
+check("vote end restores server message", serverMsg and not serverMsg:find("PL", 1, true) and global.modules.DedicatedLobby.cooldown > 0)
+
+-- !setserver can turn the module back on
+config.adminList = { "1" }
+CommandManager.Execute("!setserver", "1", "u", "!setserver false", { "false" })
+check("setserver disables module", not ModuleManager.IsEnabled("ServerMessage"))
+CommandManager.Execute("!setserver", "1", "u", "!setserver true", { "true" })
+check("setserver re-enables module", ModuleManager.IsEnabled("ServerMessage"))
+
+check("unload runs", (pcall(OnUnload)))
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

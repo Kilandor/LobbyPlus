@@ -1,6 +1,7 @@
 local lbConfig, lbState = ModuleManager.Register("Leaderboard", {
 	label = "Leaderboard",
-	description = "Colored usernames, medal times and position change arrows on the leaderboard"
+	description = "Colored usernames, medal times and position change arrows on the leaderboard",
+	onDisable = function() Leaderboard_ClearOverrides() end
 })
 
 EventManager.Register("RoomService_OnPlayerSetTime", "Leaderboard_OnPlayerSetTime", "Leaderboard")

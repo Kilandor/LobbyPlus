@@ -1,22 +1,35 @@
-local tipsConfig, tipsState = ModuleManager.Register("Tips", {
-	label = "Tips",
-	description = "Rotating tips shown in the server message"
+local smConfig, smState = ModuleManager.Register("ServerMessage", {
+	label = "Server Message",
+	description = "Message shown at the top of the screen in the lobby, with optional rotating tips",
+	onEnable = function() ServerMessage_Refresh() end,
+	onDisable = function() RoomService.RemoveServerMessage() end
 })
 
-EventManager.Register("RoomService_OnLobbyTimer", "Tips_OnLobbyTimer", "Tips")
-EventManager.Register("RacingApi_OnRoundEnded", "Tips_OnRoundEnded", "Tips")
-EventManager.Register("RacingApi_OnLevelLoaded", "Tips_OnLevelLoaded", "Tips")
+EventManager.Register("RoomService_OnLobbyTimer", "ServerMessage_OnLobbyTimer", "ServerMessage")
+EventManager.Register("RacingApi_OnRoundEnded", "ServerMessage_OnRoundEnded", "ServerMessage")
+EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded", "ServerMessage")
 
--- Tips module state
--- Server message can error if changed during round end, so tips pause until the next level
-tipsState.paused = false
-tipsState.index = 1
+-- {playlist_index} current playlist index
+-- {playlist_length} number of items in the playlist
+-- {author_time}
+-- {tip}
+-- {tip_timer}
 
+--smConfig.message = "<color=#a8e0f0>Track: {playlist_index}/{playlist_length}</color>"
+--smConfig.message = "<size=15em><color=red>Test Lobby may close at any time</color></size>"
+smConfig.message = "<align=left><size=200%><voffset=-1em>" .. "<nobr><b>Streaming on <color=#9146FF>twitch.tv/kilandor</color></b></nobr><margin-right=50%><br></voffset>" .. "<size=125%><color=#d400b4>Authortime</color>: {author_time}<br></size>"
+
+-- Updates the server message every second, only needed for {tip_timer}
+-- Tips rotate either way
+smConfig.updateOnTimer = false
+
+----------------------------------------
+-- Tips, shown with {tip} in the message
+smConfig.showTips = true
 -- How long till we rotate the tips, in seconds
-tipsConfig.duration = 25
-
+smConfig.tipDuration = 25
 -- Message array of tips to use
-tipsConfig.messages = {
+smConfig.tips = {
 	"Wanna express yourself more in chat? Try use emotes like :Yannicsmile: " .. "-> Written like <color=#00FFFF>:emotename:</color> (Try to replace <color=#00FFFF>emotename</color> with the word <color=#00FFFF>smile</color>)<br><br>",
 	"Did you know you can change your <color=#00FFFF>Chat Color</color> in " .. "<color=#FFFF00>Settings > Online</color>? (Takes effect on rejoin or next map)<br><br><br>",
 	"<color=#FFFF00>Braking</color> in the air <b>only</b> stops your rotation " .. "(not if you have a glider).<br><br><br><br>",
@@ -34,6 +47,9 @@ tipsConfig.messages = {
 	"Did you know that you can change your camera? On keyboard it's bound on <color=#ff0000>C</color> as a default. You need to rebind it for controller. Just have a look in <color=#FFFF00>Settings > Input Bindings</color> <br><br><br>"
 }
 
--- Provide the first tip until the timer starts updating it
-global.serverMessageParams.tip = tipsConfig.messages[1]
-global.serverMessageParams.tip_timer = 0
+-- Server Message module state
+-- Server message can error if changed during round end, so updates pause until the next level
+smState.paused = false
+smState.tipIndex = 1
+-- Set by other modules (e.g. voting) to temporarily replace the message: { message = "...", params = {} }
+smState.override = nil

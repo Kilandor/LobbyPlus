@@ -37,7 +37,7 @@ function Leaderboard_OnPlayerSetTime(playerTime)
 			chatColor = playerTime.chatColor,
 			fullName = playerTime.FullName
 		}
-		setServerMessage(config.messages.server, 0)
+		ServerMessage_Refresh()
 		return
 	end
 	

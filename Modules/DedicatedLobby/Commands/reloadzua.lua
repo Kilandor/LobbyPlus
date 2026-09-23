@@ -5,5 +5,6 @@ end
 
 CommandManager.Register("!reloadzua", Command_reloadzua, {
 	admin = true,
+	module = "DedicatedLobby",
 	help = "Reloads the core Zua Script"
 })

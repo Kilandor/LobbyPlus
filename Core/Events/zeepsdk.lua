@@ -43,89 +43,24 @@ function ChatApi_OnChatMessageReceived(playerId, username, message)
 end
 
 ----------------------------------------
---When a player joins the game, we send them a personalized private welcome message.
+-- Called when a player joins the game
 function MultiplayerApi_OnPlayerJoined(player)
 	EventManager.Invoke("MultiplayerApi_OnPlayerJoined", player)
-	if config.messages.enabled.welcome then
-		--local chatColor = RoomServiceUtils.ColorToHex(player.chatColor)
-		sendPrivateMessage(player.SteamID, formatByIndex(config.messages.welcome[RoomService.GenerateRandomNumber(1, #config.messages.welcome)], "<color=" .. config.colors.welcome_user .. "><b><i>" .. player.GetTaggedUsername() .. "</i></b></color>"), config.colors.welcome)
-	end
 end
 
 ----------------------------------------
 -- The timer has run out or the level is skipped.
 function RacingApi_OnRoundEnded()
 	EventManager.Invoke("RacingApi_OnRoundEnded")
-	
-	if config.messages.enabled.roundEnd then
-		sendChatMessage(config.messages.roundEnd[RoomService.GenerateRandomNumber(1, #config.messages.roundEnd)], config.colors.roundEnd)
-	end
 end
 
 ----------------------------------------
 -- Called when a new level has loaded.
 function RacingApi_OnLevelLoaded()
-	
 	--Clear the logger (we are not using it be we need it for events)
 	RoomService.ClearLogger()
 	
-	if global.voting.inProgress then
-		if global.voting.voteEnds > 0 then
-			handleVotingMessage(config.messages.server_voting_playlist, true, 0)
-		end
-	elseif config.messages.enabled.server then
-		setServerMessage(config.messages.server, 0)
-	end
-	
-	--Get the current level we are playing through the SDK and incorporate it in the lobby name.
-	--Players in the lobby can now see what map is being played :coolorange:
-	setLobbyName(config.lobby.currentName, config.lobby.showTrack)
+	updateLevelInfo()
 	
 	EventManager.Invoke("RacingApi_OnLevelLoaded")
-	
-	config.level.current = LevelApi.CurrentLevel()
-	local roundLength
-	if config.round.dynamicTime then
-		roundLength = math.ceil(config.level.current.TimeAuthor * config.round.multi)
-		if roundLength < config.round.minTime then
-			roundLength = config.round.minTime
-		elseif roundLength > config.round.maxTime then
-			roundLength = config.round.maxTime
-		end
-	else
-		roundLength = config.round.staticTime
-	end
-	RoomService.SetRoundLength(roundLength)
-	config.level.authorTime = math.ceil(config.level.current.TimeAuthor)
-	
-	-- Handles round related messages
-	global.roundCounter = global.roundCounter + 1
-	if config.messages.enabled.roundsBetween or config.messages.enabled.roundsBetweenStream then
-		if global.roundCounter % config.round.betweenReminder == 2 and config.messages.enabled.roundsBetween then
-			local hostName
-			if config.messages.hostname.roundsBetween then
-				hostName = config.messages.hostname.roundsBetween
-			end
-			local message
-			if config.messages.override.roundsBetween then
-				message = config.messages.override.roundsBetween
-			else
-				message = config.messages.roundsBetween[RoomService.GenerateRandomNumber(1, #config.messages.roundsBetween)]
-			end
-			sendChatMessage(message, config.colors.roundsBetween, hostName)
-		elseif global.roundCounter % config.round.betweenStreamReminder == 0 and config.messages.enabled.roundsBetweenStream then
-			local hostName
-			if config.messages.hostname.roundsBetweenStream then
-				hostName = config.messages.hostname.roundsBetweenStream
-			end
-			local message
-			if config.messages.override.roundsBetweenStream then
-				message = config.messages.override.roundsBetweenStream
-			else
-				message = config.messages.roundsBetweenStream[RoomService.GenerateRandomNumber(1, #config.messages.roundsBetweenStream)]
-			end
-			sendChatMessage(message, config.colors.roundsBetweenStream, hostName)
-		end
-	end
-
 end

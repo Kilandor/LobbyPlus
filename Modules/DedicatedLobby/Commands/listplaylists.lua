@@ -14,5 +14,6 @@ end
 
 CommandManager.Register("!listplaylists", Command_listplaylists, {
 	admin = false,
+	module = "DedicatedLobby",
 	help = "Shows a list of all playlists that can be loaded" .. "\n!listplaylists [\"page\"]" .. "\nExample\t!listplaylists 2"
 })
