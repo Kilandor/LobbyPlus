@@ -145,7 +145,7 @@ function Leaderboard_OnPlayerSetTime(playerTime)
 	}
 end
 
-function Leaderboard_OnLobbyTime(time)
+function Leaderboard_OnLobbyTimer(time)
 	-- At 1 second: cancel and disable all running leaderboard overrides
 	if time == 1 and not global.leaderboardOverridesDisabled then
 		global.leaderboardOverridesDisabled = true

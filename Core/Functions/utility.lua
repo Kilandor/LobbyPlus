@@ -19,7 +19,11 @@ end
 -- Allows string formatting using keywords like {playlist_count}
 function formatByKey(fmt, replacements)
 	return (fmt:gsub("{([%w_]+)}", function(key)
-		return tostring(replacements[key]) or "{" .. key .. "}" -- Return the replacement value or an empty string if not found
+		local value = replacements[key]
+		if value ~= nil then
+			return tostring(value)
+		end
+		return "{" .. key .. "}" -- Key not found, keep the original placeholder
 	end))
 end
 
@@ -32,18 +36,6 @@ function mergeTables(destination, source)
 	return destination
 end
 
---[[ Allows string formatting using keywords like {playlist_count}
-function formatByKey(fmt, replacements)
-    return (fmt:gsub("{([%w_]+)}", function(key)
-        local value = replacements[key] -- Attempt to get the value
-        if value ~= nil then -- If the key is found (value is not nil)
-            return tostring(value) -- Return the string representation of the value
-        else
-            return "{" .. key .. "}" -- Key not found, return the original placeholder
-        end
-    end))
-end
-]]--
 
 function seconds_to_human_readable(total_seconds)
 	local hours = math.floor(total_seconds / 3600)
