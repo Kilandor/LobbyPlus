@@ -223,7 +223,21 @@ if ($commandFiles.Count -gt 0) {
 # Step E: Everything else (Modules / Other)
 if ($OtherFiles.Count -gt 0) {
 	Write-Host "[5/5] Loading Modules/Other..." -ForegroundColor Green
-	foreach ($f in $OtherFiles | Sort-Object FullName) {
+	# Core loads before Modules/other folders; within Core and within each module,
+	# functions load before events (organizational only, nothing runs at load time)
+	$sortedOther = $OtherFiles | Sort-Object `
+		@{ Expression = { $_.FullName.ToLower() -notmatch '\\core\\' } },
+		@{ Expression = {
+			# Group by module folder (e.g. Modules\Tips); Core is a single group
+			$rel = $_.FullName.Substring($RootPath.Length).TrimStart('\')
+			if ($rel -match '^core\\') { '' } else { ($rel -split '\\')[0..1] -join '\' }
+		} },
+		@{ Expression = {
+			$p = $_.FullName.ToLower()
+			if ($p -match '\\functions(\\|\.lua$)') { 0 } elseif ($p -match '\\events(\\|\.lua$)') { 1 } else { 2 }
+		} },
+		FullName
+	foreach ($f in $sortedOther) {
 		AddSource $f (Get-FriendlyPath -FullName $f.FullName -RootPath $RootPath)
 	}
 }
