@@ -103,6 +103,18 @@ check("setserver disables module", not ModuleManager.IsEnabled("ServerMessage"))
 CommandManager.Execute("!setserver", "1", "u", "!setserver true", { "true" })
 check("setserver re-enables module", ModuleManager.IsEnabled("ServerMessage"))
 
+-- Settings descriptions
+check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 6)
+check("nested get", SettingsManager.Get("Messages", "welcome.enabled") == true)
+check("nested set", SettingsManager.Set("Messages", "reset.extraTime", "15") and config.modules.Messages.reset.extraTime == 15)
+check("range rejected", not SettingsManager.Set("Lobby", "voteSkipPercent", 150) and config.modules.Lobby.voteSkipPercent == 60)
+check("bad color rejected", not SettingsManager.Set("Messages", "welcome.color", "red"))
+check("unknown setting rejected", not SettingsManager.Set("Lobby", "nope", 1))
+local vsCalls = 0
+RoomService.SetVoteskipPercentage = function() vsCalls = vsCalls + 1 end
+SettingsManager.Set("Lobby", "voteSkipPercent", 70)
+check("onChange applies setting", vsCalls == 1)
+
 check("unload runs", (pcall(OnUnload)))
 
 -- Chat path: empty message and duplicate

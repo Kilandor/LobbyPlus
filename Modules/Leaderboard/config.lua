@@ -20,3 +20,8 @@ lbState.playerTimes = {}
 lbState.playerInfo = {}
 lbState.resetTimers = {}
 lbState.overridesDisabled = false
+
+SettingsManager.Register("Leaderboard", lbConfig, {
+	{ key = "showUsername", type = "bool", label = "Colored usernames" },
+	{ key = "showMedals", type = "bool", label = "Medal times" }
+})

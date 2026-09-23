@@ -82,3 +82,13 @@ config.commands = {
 	}
 }
 
+
+----------------------------------------
+-- Settings descriptions used by the config window
+SettingsManager.Register("Core", config, {
+	{ key = "hostName", type = "text", label = "Host name", help = "Name the bot uses in chat, supports color tags" },
+	{ key = "variant", type = "text", label = "Variant", help = "Shown by !version" },
+	{ key = "messages.load", type = "text", label = "Load message" },
+	{ key = "messages.unload", type = "text", label = "Unload message" },
+	{ key = "adminList", type = "list", label = "Admins", help = "SteamID64 of players allowed to use admin commands" }
+})

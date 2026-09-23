@@ -43,3 +43,14 @@ dlState.hasVoted = {}
 dlState.votes = { yes = 0, no = 0 }
 dlState.playlistIndex = 0
 dlState.playlistName = nil
+
+SettingsManager.Register("DedicatedLobby", dlConfig, {
+	{ key = "playlistPercent", type = "int", label = "Vote percent needed", min = 1, max = 100 },
+	{ key = "playlistCooldown", type = "int", label = "Vote cooldown (s)", min = 0 },
+	{ key = "voteDuration", type = "int", label = "Vote duration (s)", min = 1 },
+	{ key = "serverMessage", type = "bool", label = "Show vote in server message" },
+	{ key = "votingMessage", type = "text", label = "Voting message" },
+	{ key = "voteSuccess", type = "text", label = "Vote success" },
+	{ key = "voteFailed", type = "text", label = "Vote failed" },
+	{ key = "votingEnded", type = "text", label = "Voting ended" }
+})

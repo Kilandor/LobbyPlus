@@ -71,3 +71,30 @@ lobbyConfig.maxTime = 480
 -- Lobby module state
 -- Name currently in use (changed with !setlobby)
 lobbyState.currentName = lobbyConfig.names[RoomService.GenerateRandomNumber(1, #lobbyConfig.names)]
+
+local function ifEnabled(fn)
+	return function()
+		if ModuleManager.IsEnabled("Lobby") then fn() end
+	end
+end
+local applyPoints = ifEnabled(function()
+	RoomService.SetPointsDistribution(lobbyConfig.pointsDistribution, lobbyConfig.pointsBaseline, lobbyConfig.dnfPoints)
+end)
+local applyName = ifEnabled(function() Lobby_SetName(lobbyState.currentName, lobbyConfig.showTrack) end)
+local applyVoteskip = ifEnabled(function() Lobby_ApplyVoteskip() end)
+
+SettingsManager.Register("Lobby", lobbyConfig, {
+	{ key = "names", type = "list", label = "Lobby names", help = "One is picked at random on load" },
+	{ key = "showTrack", type = "bool", label = "Show track in name", onChange = applyName },
+	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
+	{ key = "voteSkip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
+	{ key = "voteSkipPercent", type = "int", label = "Voteskip percent", min = 1, max = 100, onChange = applyVoteskip },
+	{ key = "pointsDistribution", type = "list", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
+	{ key = "pointsBaseline", type = "int", label = "Points baseline", help = "Lowest points for finishing", onChange = applyPoints },
+	{ key = "dnfPoints", type = "int", label = "DNF points", onChange = applyPoints },
+	{ key = "dynamicTime", type = "bool", label = "Dynamic round time", help = "Round length from the AT, applies next level" },
+	{ key = "staticTime", type = "int", label = "Static round time (s)", min = 1 },
+	{ key = "multi", type = "number", label = "AT multiplier", min = 1 },
+	{ key = "minTime", type = "int", label = "Minimum round time (s)", min = 1 },
+	{ key = "maxTime", type = "int", label = "Maximum round time (s)", min = 1 }
+})

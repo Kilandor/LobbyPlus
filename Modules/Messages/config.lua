@@ -148,3 +148,36 @@ msgConfig.streamReminder = {
 
 -- Messages module state
 msgState.roundCounter = 0
+
+local settings = {}
+local function describe(key, label, extra)
+	table.insert(settings, { key = key .. ".enabled", type = "bool", label = label })
+	table.insert(settings, { key = key .. ".color", type = "color", label = label .. " color" })
+	for _, s in ipairs(extra or {}) do
+		s.key = key .. "." .. s.key
+		table.insert(settings, s)
+	end
+	table.insert(settings, { key = key .. ".messages", type = "list", label = label .. " messages" })
+end
+describe("welcome", "Welcome", {
+	{ key = "userColor", type = "color", label = "Welcome username color" }
+})
+describe("roundEnd", "Round end")
+describe("roundEndWarning", "End warning", {
+	{ key = "useAT", type = "bool", label = "End warning at AT" },
+	{ key = "time", type = "int", label = "End warning time (s)", min = 1 }
+})
+describe("reset", "Reset reminder", {
+	{ key = "extraTime", type = "int", label = "Reset extra time (s)", min = 0 }
+})
+describe("reminder", "Reminder", {
+	{ key = "every", type = "int", label = "Reminder every X rounds", min = 1 },
+	{ key = "hostname", type = "text", label = "Reminder host name" },
+	{ key = "override", type = "text", label = "Reminder fixed message", help = "Empty for random" }
+})
+describe("streamReminder", "Stream reminder", {
+	{ key = "every", type = "int", label = "Stream reminder every X rounds", min = 1 },
+	{ key = "hostname", type = "text", label = "Stream reminder host name" },
+	{ key = "override", type = "text", label = "Stream reminder fixed message", help = "Empty for random" }
+})
+SettingsManager.Register("Messages", msgConfig, settings)
