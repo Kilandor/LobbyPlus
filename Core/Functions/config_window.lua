@@ -18,12 +18,10 @@ local function settingControls(group, setting)
 	local id = "s|" .. group .. "|" .. setting.key
 	local value = SettingsManager.Get(group, setting.key)
 	local text = setting.label
-	if setting.help then
-		text = text .. "  (" .. setting.help .. ")"
-	end
+	local help = setting.help and label("h|" .. id, "    " .. setting.help)
 
 	if setting.type == "bool" then
-		return { { type = "checkbox", id = id, label = text, value = value == true } }
+		return { { type = "checkbox", id = id, label = text, value = value == true }, help }
 	end
 
 	local control
@@ -37,11 +35,12 @@ local function settingControls(group, setting)
 			lines[i] = tostring(item)
 		end
 		control = { type = "textedit", id = id, value = table.concat(lines, "\n"), multiline = true }
-		text = text .. "  (one per line)"
+		text = text .. " (one per line)"
 	else
 		control = { type = "textedit", id = id, value = value or "" }
 	end
-	return { label(id, text), control }
+	-- help may be nil, which ends the list early; control goes before it
+	return { label(id, text), control, help }
 end
 
 local function addAll(target, items)
