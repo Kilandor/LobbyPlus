@@ -94,7 +94,7 @@ SettingsManager.Register("Lobby", lobbyConfig, {
 	{ key = "dnfPoints", type = "int", label = "DNF points", onChange = applyPoints },
 	{ key = "dynamicTime", section = "Round timer", type = "bool", label = "Dynamic round time", help = "Round length from the AT, applies next level" },
 	{ key = "staticTime", type = "int", label = "Static round time (s)", min = 1 },
-	{ key = "multi", type = "number", label = "AT multiplier", min = 1 },
+	{ key = "multi", type = "number", label = "AT multiplier", min = 1, max = 20 },
 	{ key = "minTime", type = "int", label = "Minimum round time (s)", min = 1 },
 	{ key = "maxTime", type = "int", label = "Maximum round time (s)", min = 1 }
 })
