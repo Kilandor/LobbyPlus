@@ -37,11 +37,15 @@ local function settingControls(group, setting)
 
 	if setting.type == "bool" then
 		return { row(id, setting.label, { type = "checkbox", id = id, label = "", value = value == true }, help), spacing(id) }
-	elseif setting.type == "int" then
-		return { row(id, setting.label, { type = "numeric", id = id, value = value or 0, min = setting.min or -100000, max = setting.max or 100000, width = 200 }, help), spacing(id) }
-	elseif setting.type == "number" then
-		-- Text box so the value is visible (slider shows none, numeric is whole numbers only)
-		return { row(id, setting.label, { type = "textedit", id = id, value = tostring(value or 0), width = 200 }, help), spacing(id) }
+	elseif setting.type == "int" or setting.type == "number" then
+		-- min and max together make SOAP draw a slider; otherwise a plain number field
+		-- SettingsManager still enforces a single min or max
+		local control = { type = "numeric", id = id, value = value or 0, float = setting.type == "number", width = 200 }
+		if setting.min and setting.max then
+			control.min = setting.min
+			control.max = setting.max
+		end
+		return { row(id, setting.label, control, help), spacing(id) }
 	elseif setting.type == "color" then
 		return { row(id, setting.label, { type = "textedit", id = id, value = value or "", hint = "#rrggbb", width = 200 }, help), spacing(id) }
 	elseif setting.type == "list" then
