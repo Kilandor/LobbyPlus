@@ -40,7 +40,8 @@ local function settingControls(group, setting)
 	elseif setting.type == "int" then
 		return { row(id, setting.label, { type = "numeric", id = id, value = value or 0, min = setting.min or -100000, max = setting.max or 100000, width = 200 }, help), spacing(id) }
 	elseif setting.type == "number" then
-		return { row(id, setting.label, { type = "slider", id = id, value = value or 0, min = setting.min or 0, max = setting.max or 100, width = 300 }, help), spacing(id) }
+		-- Text box so the value is visible (slider shows none, numeric is whole numbers only)
+		return { row(id, setting.label, { type = "textedit", id = id, value = tostring(value or 0), width = 200 }, help), spacing(id) }
 	elseif setting.type == "color" then
 		return { row(id, setting.label, { type = "textedit", id = id, value = value or "", hint = "#rrggbb", width = 200 }, help), spacing(id) }
 	elseif setting.type == "list" then
@@ -103,11 +104,11 @@ local function commandsTab()
 				for _, group in pairs(config.commands) do
 					if group[cmd] == false then enabled = false end
 				end
-				local text = cmd
+				local tooltip = command.help
 				if command.module then
-					text = text .. "  (" .. ModuleManager.Get(command.module).label .. ")"
+					tooltip = "[" .. ModuleManager.Get(command.module).label .. " module]\n" .. (tooltip or "")
 				end
-				table.insert(children, row("c|" .. cmd, text, { type = "checkbox", id = "c|" .. cmd, label = "", value = enabled }, command.help))
+				table.insert(children, row("c|" .. cmd, cmd, { type = "checkbox", id = "c|" .. cmd, label = "", value = enabled }, tooltip))
 				table.insert(children, spacing("c|" .. cmd))
 			end
 		end
