@@ -137,7 +137,7 @@ end
 walk(win.controls)
 check("window controls have unique ids", dupes == 0 and missing == 0)
 check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 5 and win.controls[1].tabs[2].label == "Commands")
-check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit")
+check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit" and ids["r|s|Core|hostName"].type == "horizontal")
 check("list setting joined by lines", ids["s|Lobby|names"].value == "Stream Engaged!")
 
 SOAP_OnEvent("lobbyplus.config", "m|Leaderboard", "ValueChanged", false)

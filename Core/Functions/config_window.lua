@@ -9,38 +9,52 @@ ConfigWindow = {
 EventManager.Register("SOAP_OnEvent", "ConfigWindow_OnEvent")
 EventManager.Register("RoomService_OnLobbyTimer", "ConfigWindow_FlushPending")
 
-local function label(id, text)
-	return { type = "text", id = "l|" .. id, value = text }
+-- Layout sizes, window is 1000 wide
+local LABEL_WIDTH = 280
+local CONTROL_WIDTH = 660
+local LIST_HEIGHT = 110
+local ROW_SPACING = 4
+
+local function label(id, text, tooltip)
+	return { type = "text", id = "l|" .. id, value = text, width = LABEL_WIDTH, tooltip = tooltip }
+end
+
+local function spacing(id, size)
+	return { type = "spacing", id = "sp|" .. id, size = size or ROW_SPACING }
+end
+
+-- A label | control row, like a C# LabeledRow
+local function row(id, text, control, tooltip)
+	control.tooltip = tooltip
+	return { type = "horizontal", id = "r|" .. id, children = { label(id, text, tooltip), control } }
 end
 
 -- Builds the controls for one setting
 local function settingControls(group, setting)
 	local id = "s|" .. group .. "|" .. setting.key
 	local value = SettingsManager.Get(group, setting.key)
-	local text = setting.label
-	local help = setting.help and label("h|" .. id, "    " .. setting.help)
+	local help = setting.help
 
 	if setting.type == "bool" then
-		return { { type = "checkbox", id = id, label = text, value = value == true }, help }
-	end
-
-	local control
-	if setting.type == "int" then
-		control = { type = "numeric", id = id, value = value or 0, min = setting.min or -100000, max = setting.max or 100000 }
+		return { row(id, setting.label, { type = "checkbox", id = id, label = "", value = value == true }, help), spacing(id) }
+	elseif setting.type == "int" then
+		return { row(id, setting.label, { type = "numeric", id = id, value = value or 0, min = setting.min or -100000, max = setting.max or 100000, width = 200 }, help), spacing(id) }
 	elseif setting.type == "number" then
-		control = { type = "slider", id = id, value = value or 0, min = setting.min or 0, max = setting.max or 100 }
+		return { row(id, setting.label, { type = "slider", id = id, value = value or 0, min = setting.min or 0, max = setting.max or 100, width = 300 }, help), spacing(id) }
+	elseif setting.type == "color" then
+		return { row(id, setting.label, { type = "textedit", id = id, value = value or "", hint = "#rrggbb", width = 200 }, help), spacing(id) }
 	elseif setting.type == "list" then
 		local lines = {}
 		for i, item in ipairs(value or {}) do
 			lines[i] = tostring(item)
 		end
-		control = { type = "textedit", id = id, value = table.concat(lines, "\n"), multiline = true }
-		text = text .. " (one per line)"
-	else
-		control = { type = "textedit", id = id, value = value or "" }
+		local tooltip = (help and (help .. "\n") or "") .. "One entry per line"
+		return {
+			row(id, setting.label, { type = "textedit", id = id, value = table.concat(lines, "\n"), multiline = true, width = CONTROL_WIDTH, height = LIST_HEIGHT }, tooltip),
+			spacing(id)
+		}
 	end
-	-- help may be nil, which ends the list early; control goes before it
-	return { label(id, text), control, help }
+	return { row(id, setting.label, { type = "textedit", id = id, value = value or "", width = CONTROL_WIDTH }, help), spacing(id) }
 end
 
 local function addAll(target, items)
@@ -53,10 +67,12 @@ local function settingsTab(group, tabLabel, moduleName)
 	local children = {}
 	if moduleName then
 		local module = ModuleManager.Get(moduleName)
-		table.insert(children, { type = "checkbox", id = "m|" .. moduleName, label = "Enabled", value = ModuleManager.IsEnabled(moduleName) })
 		if module.description then
-			table.insert(children, label("desc|" .. moduleName, module.description))
+			table.insert(children, { type = "text", id = "desc|" .. moduleName, value = module.description })
+			table.insert(children, spacing("desc|" .. moduleName, 8))
 		end
+		table.insert(children, row("m|" .. moduleName, "Enabled", { type = "checkbox", id = "m|" .. moduleName, label = "", value = ModuleManager.IsEnabled(moduleName) }, "Turns the whole module on or off"))
+		table.insert(children, spacing("m|" .. moduleName, 8))
 	end
 	local entry = SettingsManager.Groups[group]
 	if entry then
@@ -74,15 +90,27 @@ local function settingsTab(group, tabLabel, moduleName)
 end
 
 local function commandsTab()
-	local children = { label("cmdhelp", "Commands from a disabled module stay off regardless") }
-	for _, cmd in ipairs(CommandManager.Order) do
-		local command = CommandManager.Get(cmd)
-		local enabled = true
-		for _, group in pairs(config.commands) do
-			if group[cmd] == false then enabled = false end
+	local children = {
+		{ type = "text", id = "cmdhelp", value = "Commands from a disabled module stay off regardless. Hover a command for its help." },
+		spacing("cmdhelp", 8)
+	}
+	for _, admin in ipairs({ false, true }) do
+		table.insert(children, { type = "separator", id = "sep|cmd|" .. tostring(admin), label = admin and "Admin" or "Public" })
+		for _, cmd in ipairs(CommandManager.Order) do
+			local command = CommandManager.Get(cmd)
+			if command.admin == admin then
+				local enabled = true
+				for _, group in pairs(config.commands) do
+					if group[cmd] == false then enabled = false end
+				end
+				local text = cmd
+				if command.module then
+					text = text .. "  (" .. ModuleManager.Get(command.module).label .. ")"
+				end
+				table.insert(children, row("c|" .. cmd, text, { type = "checkbox", id = "c|" .. cmd, label = "", value = enabled }, command.help))
+				table.insert(children, spacing("c|" .. cmd))
+			end
 		end
-		local text = cmd .. (command.admin and "  (admin)" or "")
-		table.insert(children, { type = "checkbox", id = "c|" .. cmd, label = text, value = enabled })
 	end
 	return { label = "Commands", children = children }
 end
