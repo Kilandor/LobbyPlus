@@ -29,6 +29,42 @@ local function row(id, text, control, tooltip)
 	return { type = "horizontal", id = "r|" .. id, children = { label(id, text, tooltip), control } }
 end
 
+-- "#rrggbb" or "#rrggbbaa" -> { r, g, b, a } in 0..1
+-- 0..1 because SOAP treats any value above 1 as 0..255, which a dark color would not trip
+function hexToColor(hex)
+	local r, g, b, a = tostring(hex or ""):match("^#(%x%x)(%x%x)(%x%x)(%x?%x?)$")
+	if not r then
+		return { r = 1, g = 1, b = 1, a = 1 }
+	end
+	return {
+		r = tonumber(r, 16) / 255,
+		g = tonumber(g, 16) / 255,
+		b = tonumber(b, 16) / 255,
+		a = a ~= "" and tonumber(a, 16) / 255 or 1
+	}
+end
+
+-- SOAP color value -> "#rrggbb" ("#rrggbbaa" when not fully opaque)
+-- Accepts a hex string, a table or a Unity Color with r/g/b/a fields in 0..1
+function colorToHex(color)
+	if type(color) == "string" then
+		local hex = color:match("^#?(%x+)$")
+		return hex and ("#" .. hex:lower()) or nil
+	end
+	local ok, r, g, b, a = pcall(function() return color.r, color.g, color.b, color.a end)
+	if not ok or type(r) ~= "number" then
+		return nil
+	end
+	local function byte(v)
+		return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5)
+	end
+	local hex = string.format("#%02x%02x%02x", byte(r), byte(g), byte(b))
+	if a and a < 1 then
+		hex = hex .. string.format("%02x", byte(a))
+	end
+	return hex
+end
+
 -- Builds the controls for one setting
 local function settingControls(group, setting)
 	local id = "s|" .. group .. "|" .. setting.key
@@ -47,7 +83,7 @@ local function settingControls(group, setting)
 		end
 		return { row(id, setting.label, control, help), spacing(id) }
 	elseif setting.type == "color" then
-		return { row(id, setting.label, { type = "textedit", id = id, value = value or "", hint = "#rrggbb", width = 200 }, help), spacing(id) }
+		return { row(id, setting.label, { type = "coloredit", id = id, value = hexToColor(value), width = 500 }, help), spacing(id) }
 	elseif setting.type == "list" then
 		local lines = {}
 		for i, item in ipairs(value or {}) do
@@ -202,6 +238,14 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 		local setting = entry and entry.byKey[b]
 		if not setting then
 			return
+		end
+		if setting.type == "color" then
+			local hex = colorToHex(value)
+			if not hex then
+				Zua.LogWarning("Config: unreadable color value from SOAP: " .. tostring(value))
+				return
+			end
+			value = hex
 		end
 		if eventType == "TextChanged" then
 			if setting.type == "list" then

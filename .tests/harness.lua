@@ -154,6 +154,10 @@ check("list applied on tick as numbers", config.modules.Lobby.pointsDistribution
 SOAP_OnEvent("lobbyplus.config", "s|Core|hostName", "TextChanged", "Bot")
 RoomService_OnLobbyTimer(39)
 check("text applied on tick", config.hostName == "Bot")
+check("color uses coloredit", ids["s|Messages|welcome.color"].type == "coloredit" and math.abs(ids["s|Messages|welcome.color"].value.r - 0xf0 / 255) < 0.001)
+SOAP_OnEvent("lobbyplus.config", "s|Messages|welcome.color", "ValueChanged", { r = 0, g = 0.5, b = 1, a = 1 })
+check("color event stored as hex", config.modules.Messages.welcome.color == "#0080ff")
+check("hex round trip", colorToHex(hexToColor("#010203")) == "#010203" and colorToHex(hexToColor("#11223380")) == "#11223380")
 check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
 
 check("unload runs", (pcall(OnUnload)))
