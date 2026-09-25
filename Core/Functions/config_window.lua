@@ -57,11 +57,16 @@ local function settingsTab(group, tabLabel, moduleName)
 		if module.description then
 			table.insert(children, label("desc|" .. moduleName, module.description))
 		end
-		table.insert(children, { type = "separator", id = "sep|" .. moduleName })
 	end
 	local entry = SettingsManager.Groups[group]
 	if entry then
-		for _, setting in ipairs(entry.list) do
+		local sectionCount = 0
+		for i, setting in ipairs(entry.list) do
+			-- Settings before the first section still get a separator under the module header
+			if setting.section or (i == 1 and moduleName) then
+				sectionCount = sectionCount + 1
+				table.insert(children, { type = "separator", id = "sep|" .. group .. "|" .. sectionCount, label = setting.section or "Settings" })
+			end
 			addAll(children, settingControls(group, setting))
 		end
 	end
@@ -85,13 +90,21 @@ end
 -- Builds the window table for SOAP.LoadWindow
 function ConfigWindow_Build()
 	local tabs = { settingsTab("Core", "Core"), commandsTab() }
-	for _, name in ipairs(ModuleManager.Order) do
-		table.insert(tabs, settingsTab(name, ModuleManager.Get(name).label, name))
+	-- Deprecated modules go last
+	for _, deprecated in ipairs({ false, true }) do
+		for _, name in ipairs(ModuleManager.Order) do
+			local module = ModuleManager.Get(name)
+			if module.deprecated == deprecated then
+				table.insert(tabs, settingsTab(name, module.label, name))
+			end
+		end
 	end
 	return {
 		id = ConfigWindow.id,
 		title = "LobbyPlus Config",
 		cursor = true,
+		width = 1000,
+		height = 700,
 		controls = { { type = "tabs", id = "tabs", tabs = tabs } }
 	}
 end

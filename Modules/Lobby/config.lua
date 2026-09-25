@@ -84,15 +84,15 @@ local applyName = ifEnabled(function() Lobby_SetName(lobbyState.currentName, lob
 local applyVoteskip = ifEnabled(function() Lobby_ApplyVoteskip() end)
 
 SettingsManager.Register("Lobby", lobbyConfig, {
-	{ key = "names", type = "list", label = "Lobby names", help = "One is picked at random on load" },
+	{ key = "names", section = "Name", type = "list", label = "Lobby names", help = "One is picked at random on load" },
 	{ key = "showTrack", type = "bool", label = "Show track in name", onChange = applyName },
 	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
-	{ key = "voteSkip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
+	{ key = "voteSkip", section = "Voteskip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
 	{ key = "voteSkipPercent", type = "int", label = "Voteskip percent", min = 1, max = 100, onChange = applyVoteskip },
-	{ key = "pointsDistribution", type = "list", itemType = "int", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
+	{ key = "pointsDistribution", section = "Championship", type = "list", itemType = "int", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
 	{ key = "pointsBaseline", type = "int", label = "Points baseline", help = "Lowest points for finishing", onChange = applyPoints },
 	{ key = "dnfPoints", type = "int", label = "DNF points", onChange = applyPoints },
-	{ key = "dynamicTime", type = "bool", label = "Dynamic round time", help = "Round length from the AT, applies next level" },
+	{ key = "dynamicTime", section = "Round timer", type = "bool", label = "Dynamic round time", help = "Round length from the AT, applies next level" },
 	{ key = "staticTime", type = "int", label = "Static round time (s)", min = 1 },
 	{ key = "multi", type = "number", label = "AT multiplier", min = 1 },
 	{ key = "minTime", type = "int", label = "Minimum round time (s)", min = 1 },

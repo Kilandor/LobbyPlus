@@ -2,6 +2,7 @@ local dlConfig, dlState = ModuleManager.Register("DedicatedLobby", {
 	label = "Dedicated Lobby",
 	description = "Playlist voting and commands for the DedicatedLobby plugin (deprecated, not maintained)",
 	enabled = false,
+	deprecated = true,
 	onDisable = function() DedicatedLobby_ResetVoting(true) end
 })
 

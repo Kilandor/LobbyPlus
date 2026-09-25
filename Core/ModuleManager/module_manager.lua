@@ -12,6 +12,7 @@ ModuleManager.Order = {}
 --   label = "Display name",
 --   description = "Short description",
 --   enabled = true|false (default true),
+--   deprecated = true|false (listed last in the config window),
 --   onEnable = function() end, -- applies the module's settings: on script load and when turned on at runtime
 --   onDisable = function() end -- undoes them: on script unload and when turned off at runtime
 -- }
@@ -29,6 +30,7 @@ function ModuleManager.Register(name, options)
 		name = name,
 		label = options.label or name,
 		description = options.description,
+		deprecated = options.deprecated == true,
 		onEnable = options.onEnable,
 		onDisable = options.onDisable
 	}

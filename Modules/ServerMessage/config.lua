@@ -58,7 +58,7 @@ local refresh = function() ServerMessage_Refresh() end
 SettingsManager.Register("ServerMessage", smConfig, {
 	{ key = "message", type = "text", label = "Message", help = "Placeholders: {playlist_index} {playlist_length} {author_time} {tip} {tip_timer}", onChange = refresh },
 	{ key = "updateOnTimer", type = "bool", label = "Update every second", help = "Only needed for {tip_timer}" },
-	{ key = "showTips", type = "bool", label = "Show tips", onChange = refresh },
+	{ key = "showTips", section = "Tips", type = "bool", label = "Show tips", onChange = refresh },
 	{ key = "tipDuration", type = "int", label = "Tip duration (s)", min = 1 },
 	{ key = "tips", type = "list", label = "Tips" }
 })

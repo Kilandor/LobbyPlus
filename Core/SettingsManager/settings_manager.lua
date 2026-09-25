@@ -11,6 +11,7 @@ SettingsManager.Types = { bool = true, int = true, number = true, text = true, c
 -- Registers settings for a group
 -- root: the table the keys live in (config for Core, config.modules.<Name> for modules)
 -- list: { { key = "a.b", type = "bool|int|number|text|color|list", label = "", help = "", min = 0, max = 10, onChange = function(value) end }, ... }
+-- section = "Name" starts a new labeled section in the config window at this setting
 -- list settings can set itemType = "int"|"number" to hold numbers instead of text
 -- key can be a dotted path into nested tables, e.g. "welcome.enabled"
 function SettingsManager.Register(group, root, list)
