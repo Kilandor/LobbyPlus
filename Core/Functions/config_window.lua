@@ -85,8 +85,7 @@ local function settingControls(group, setting)
 		end
 		return { row(id, setting.label, control, help), spacing(id) }
 	elseif setting.type == "color" then
-		-- Picker plus a hex box ("x|..."), either one saves
-		-- Lua can't update controls in an open window, so the box shows the new hex after a rebuild
+		-- Picker plus a hex box ("x|..."), linked both ways with SOAP.Set, either one saves
 		local r = row(id, setting.label, { type = "coloredit", id = id, value = hexToColor(value), width = 480 }, help)
 		table.insert(r.children, { type = "textedit", id = "x" .. id:sub(2), value = value or "", hint = "#rrggbb", width = 160, tooltip = "Hex, paste or type a color" })
 		return { r, spacing(id) }
@@ -110,11 +109,11 @@ local function addAll(target, items)
 	end
 end
 
--- Pick a color, press Update tag, copy the <color=#...> text into any text setting
+-- Pick or type a color, copy the <color=#...> text into any text setting
 local function tagHelper()
 	local tag = "<color=" .. ConfigWindow.tagHex .. ">"
-	local pick = row("t|pick", "Color", { type = "coloredit", id = "t|pick", value = hexToColor(ConfigWindow.tagHex), width = 480 }, "Pick a color, then press Update tag")
-	table.insert(pick.children, { type = "button", id = "t|refresh", label = "Update tag", width = 160 })
+	local pick = row("t|pick", "Color", { type = "coloredit", id = "t|pick", value = hexToColor(ConfigWindow.tagHex), width = 480 }, "Pick a color or type its hex")
+	table.insert(pick.children, { type = "textedit", id = "t|hex", value = ConfigWindow.tagHex, hint = "#rrggbb", width = 160 })
 	return {
 		{ type = "separator", id = "sep|tag", label = "Color tag helper" },
 		pick,
@@ -228,6 +227,17 @@ function ConfigWindow_Remove()
 	end
 end
 
+-- Updates a control in the open window, SOAP.Set does not fire an event back
+local function setControl(controlId, value)
+	if SOAP and SOAP.Set then
+		SOAP.Set(ConfigWindow.id, controlId, value)
+	end
+end
+
+local function isFullHex(value)
+	return type(value) == "string" and (value:match("^#%x%x%x%x%x%x$") or value:match("^#%x%x%x%x%x%x%x%x$")) ~= nil
+end
+
 -- Applies one setting and reports a failure locally
 local function applySetting(group, key, value)
 	local ok, err = SettingsManager.Set(group, key, value)
@@ -258,14 +268,23 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 		commandToggle(a, value == true)
 	elseif kind == "x" then
 		-- Hex box next to a color picker, only full hex codes are applied
-		if type(value) == "string" and (value:match("^#%x%x%x%x%x%x$") or value:match("^#%x%x%x%x%x%x%x%x$")) then
-			ConfigWindow.pending[controlId] = { group = a, key = b, value = value:lower() }
+		if isFullHex(value) then
+			value = value:lower()
+			ConfigWindow.pending[controlId] = { group = a, key = b, value = value }
+			setControl("s" .. controlId:sub(2), hexToColor(value))
 		end
 	elseif kind == "t" then
+		local hex
 		if a == "pick" then
-			ConfigWindow.tagHex = colorToHex(value) or ConfigWindow.tagHex
-		elseif a == "refresh" then
-			ConfigWindow_Open()
+			hex = colorToHex(value)
+			if hex then setControl("t|hex", hex) end
+		elseif a == "hex" and isFullHex(value) then
+			hex = value:lower()
+			setControl("t|pick", hexToColor(hex))
+		end
+		if hex then
+			ConfigWindow.tagHex = hex
+			setControl("t|tag", "<color=" .. hex .. ">")
 		end
 	elseif kind == "s" then
 		local entry = SettingsManager.Groups[a]
@@ -280,6 +299,7 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 				return
 			end
 			value = hex
+			setControl("x" .. controlId:sub(2), hex)
 		end
 		if eventType == "TextChanged" then
 			if setting.type == "list" then

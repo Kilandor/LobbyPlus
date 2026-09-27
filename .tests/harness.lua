@@ -20,11 +20,12 @@ local logs = {}
 Zua = { LogInfo = function(m) end, LogWarning = function(m) table.insert(logs, "WARN " .. m) end,
         LogError = function(m) table.insert(logs, "ERR " .. m) end, ListenTo = function() end }
 -- SOAP stub keeps loaded windows and rejects duplicate ids like the real one
-local soapWindows, soapOpen = {}, {}
+local soapWindows, soapOpen, soapSet = {}, {}, {}
 SOAP = {
 	LoadWindow = function(w) assert(not soapWindows[w.id], "duplicate window " .. w.id); soapWindows[w.id] = w end,
 	Remove = function(id) soapWindows[id] = nil end,
-	Open = function(id) soapOpen[id] = true end, Close = function() end, Toggle = function() end
+	Open = function(id) soapOpen[id] = true end, Close = function() end, Toggle = function() end,
+	Set = function(win, id, v) soapSet[id] = v end
 }
 RoomService = stubApi("RoomService"); ChatApi = stubApi("ChatApi"); LevelApi = stubApi("LevelApi"); DedicatedLobby = stubApi("DedicatedLobby")
 
@@ -164,12 +165,13 @@ check("partial hex ignored", config.modules.Messages.welcome.color == "#0080ff")
 SOAP_OnEvent("lobbyplus.config", "x|Messages|welcome.color", "TextChanged", "#12AB34")
 RoomService_OnLobbyTimer(37)
 check("hex box applies", config.modules.Messages.welcome.color == "#12ab34")
+check("hex box updates picker", soapSet["s|Messages|welcome.color"] and math.abs(soapSet["s|Messages|welcome.color"].g - 0xab / 255) < 0.001)
+SOAP_OnEvent("lobbyplus.config", "s|Messages|welcome.color", "ValueChanged", { r = 1, g = 1, b = 0, a = 1 })
+check("picker updates hex box", soapSet["x|Messages|welcome.color"] == "#ffff00")
 SOAP_OnEvent("lobbyplus.config", "t|pick", "ValueChanged", { r = 1, g = 0, b = 0, a = 1 })
-SOAP_OnEvent("lobbyplus.config", "t|refresh", "Click", nil)
-local tagIds = {}
-local function walkTag(list) for _, c in ipairs(list or {}) do if c.id then tagIds[c.id] = c end walkTag(c.children) for _, t in ipairs(c.tabs or {}) do walkTag(t.children) end end end
-walkTag(soapWindows["lobbyplus.config"].controls)
-check("tag helper shows picked color", tagIds["t|tag"].value == "<color=#ff0000>" and tagIds["x|Messages|welcome.color"].value == "#12ab34")
+check("helper picker updates hex and tag", soapSet["t|hex"] == "#ff0000" and soapSet["t|tag"] == "<color=#ff0000>")
+SOAP_OnEvent("lobbyplus.config", "t|hex", "TextChanged", "#00FF00")
+check("helper hex updates picker and tag", soapSet["t|pick"].g == 1 and soapSet["t|tag"] == "<color=#00ff00>")
 check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
 
 check("unload runs", (pcall(OnUnload)))
