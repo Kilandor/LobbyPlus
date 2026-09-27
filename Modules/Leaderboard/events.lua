@@ -161,3 +161,14 @@ end
 function Leaderboard_OnLevelLoaded()
 	Leaderboard_ResetState()
 end
+
+----------------------------------------
+-- The game keeps showing a leaving player's override, so reset it to default
+function Leaderboard_OnPlayerLeft(player)
+	local steamID = player.SteamID
+	RoomService.SetPlayerLeaderboardOverrides(steamID, "", "", "", "", "")
+	lbState.playerPositions[steamID] = nil
+	lbState.playerTimes[steamID] = nil
+	lbState.playerInfo[steamID] = nil
+	lbState.resetTimers[steamID] = nil
+end

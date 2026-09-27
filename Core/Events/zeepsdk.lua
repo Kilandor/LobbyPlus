@@ -44,6 +44,10 @@ end
 
 ----------------------------------------
 -- Called when a player joins the game
+function MultiplayerApi_OnPlayerLeft(player)
+	EventManager.Invoke("MultiplayerApi_OnPlayerLeft", player)
+end
+
 function MultiplayerApi_OnPlayerJoined(player)
 	EventManager.Invoke("MultiplayerApi_OnPlayerJoined", player)
 end

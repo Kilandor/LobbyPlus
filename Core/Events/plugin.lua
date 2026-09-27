@@ -10,6 +10,7 @@ function OnLoad()
 	-- SDK Events
 	Zua.ListenTo("ChatApi_OnChatMessageReceived")
 	Zua.ListenTo("MultiplayerApi_OnPlayerJoined")
+	Zua.ListenTo("MultiplayerApi_OnPlayerLeft")
 	
 	Zua.ListenTo("RacingApi_OnRoundEnded")
 	Zua.ListenTo("RacingApi_OnLevelLoaded")

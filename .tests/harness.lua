@@ -43,6 +43,9 @@ check("level load runs", (pcall(RacingApi_OnLevelLoaded)))
 check("lobby timer tick runs", (pcall(RoomService_OnLobbyTimer, 100)))
 check("round end runs", (pcall(RacingApi_OnRoundEnded)))
 check("player join runs", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "1", GetTaggedUsername = function() return "u" end })))
+local lbReset
+RoomService.SetPlayerLeaderboardOverrides = function(id, t) if t == "" then lbReset = id end end
+check("player left resets leaderboard", (pcall(MultiplayerApi_OnPlayerLeft, { SteamID = "7" })) and lbReset == "7")
 check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
