@@ -31,7 +31,7 @@ function OnLoad()
 	ConfigWindow_Load()
 	
 	-- Show a local message to indicate we loaded succesfully.
-	sendLocalMessage(config.messages.load, "green")
+	sendLocalMessage("Loaded Script", "green")
 end
 
 ----------------------------------------
@@ -44,5 +44,5 @@ function OnUnload()
 	ConfigWindow_Remove()
 	
 	--Show a local message to indicate we unloaded succesfully.
-	sendLocalMessage(config.messages.unload, "red")
+	sendLocalMessage("Unloaded Script", "red")
 end

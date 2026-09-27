@@ -8,7 +8,9 @@ ConfigWindow = {
 	-- Color picked in the color tag helpers
 	tagHex = "#ffffff",
 	-- Tabs that get a color tag helper below Enabled
-	tagHelperGroups = { Messages = true, ServerMessage = true }
+	tagHelperGroups = { Messages = true, ServerMessage = true },
+	-- Core tab gradient helper
+	gradient = { from = "#ff69b4", to = "#956a81", text = "Byte_B0t" }
 }
 
 EventManager.Register("SOAP_OnEvent", "ConfigWindow_OnEvent")
@@ -141,6 +143,56 @@ local function tagHelper(group)
 	}
 end
 
+-- Colors each character of text on a gradient between two hex colors, spaces stay plain
+function gradientText(text, fromHex, toHex)
+	local from, to = hexToColor(fromHex), hexToColor(toHex)
+	local chars = {}
+	-- UTF-8 aware, one entry per character
+	for ch in tostring(text or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+		table.insert(chars, ch)
+	end
+	local out = {}
+	for i, ch in ipairs(chars) do
+		if ch:match("^%s$") then
+			table.insert(out, ch)
+		else
+			local t = #chars > 1 and (i - 1) / (#chars - 1) or 0
+			local hex = colorToHex({
+				r = from.r + (to.r - from.r) * t,
+				g = from.g + (to.g - from.g) * t,
+				b = from.b + (to.b - from.b) * t,
+				a = 1
+			})
+			table.insert(out, "<color=" .. hex .. ">" .. ch .. "</color>")
+		end
+	end
+	return table.concat(out)
+end
+
+-- Two colors plus a word make a gradient string, e.g. for the host name
+local function gradientHelper()
+	local g = ConfigWindow.gradient
+	local function colorRow(part, text)
+		local r = row("g|" .. part .. "|pick", text, { type = "coloredit", id = "g|" .. part .. "|pick", value = hexToColor(g[part]), width = 480 })
+		table.insert(r.children, { type = "textedit", id = "g|" .. part .. "|hex", value = g[part], hint = "#rrggbb", width = 160 })
+		return r
+	end
+	local apply = row("g|apply", "", { type = "button", id = "g|apply", label = "Use as host name" })
+	table.insert(apply.children, { type = "button", id = "g|preview", label = "Preview" })
+	return {
+		{ type = "separator", id = "sep|gradient", label = "Gradient helper" },
+		colorRow("from", "Start color"),
+		spacing("g|from"),
+		colorRow("to", "End color"),
+		spacing("g|to"),
+		row("g|text", "Text", { type = "textedit", id = "g|text", value = g.text, width = CONTROL_WIDTH }),
+		spacing("g|text"),
+		row("g|out", "Result", { type = "textedit", id = "g|out", value = gradientText(g.text, g.from, g.to), multiline = true, width = CONTROL_WIDTH, height = LIST_HEIGHT }, "Select and copy (Ctrl+C), or use the button below"),
+		spacing("g|out"),
+		apply
+	}
+end
+
 local function settingsTab(group, tabLabel, moduleName)
 	local children = {}
 	if moduleName then
@@ -175,6 +227,9 @@ local function settingsTab(group, tabLabel, moduleName)
 				table.insert(children, spacing(pid, 8))
 			end
 		end
+	end
+	if group == "Core" then
+		addAll(children, gradientHelper())
 	end
 	return { label = tabLabel, children = children }
 end
@@ -314,6 +369,30 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			ConfigWindow.tagHex = hex
 			setControl(t .. "tag", "<color=" .. hex .. ">")
 		end
+	elseif kind == "g" then
+		local g = ConfigWindow.gradient
+		if b == "pick" then
+			local hex = colorToHex(value)
+			if hex then
+				g[a] = hex
+				setControl("g|" .. a .. "|hex", hex)
+			end
+		elseif b == "hex" then
+			if isFullHex(value) then
+				g[a] = value:lower()
+				setControl("g|" .. a .. "|pick", hexToColor(g[a]))
+			end
+		elseif a == "text" then
+			g.text = value or ""
+		elseif a == "apply" then
+			applySetting("Core", "hostName", gradientText(g.text, g.from, g.to))
+			setControl("s|Core|hostName", config.hostName)
+			return
+		elseif a == "preview" then
+			sendLocalMessage("Preview", nil, gradientText(g.text, g.from, g.to))
+			return
+		end
+		setControl("g|out", gradientText(g.text, g.from, g.to))
 	elseif kind == "p" then
 		-- Apply typed edits first so the preview shows them
 		ConfigWindow_FlushPending()

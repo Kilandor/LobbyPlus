@@ -173,6 +173,14 @@ check("helper picker updates hex and tag", soapSet["t|Messages|hex"] == "#ff0000
 SOAP_OnEvent("lobbyplus.config", "t|ServerMessage|hex", "TextChanged", "#00FF00")
 check("helper hex updates picker and tag", soapSet["t|ServerMessage|pick"].g == 1 and soapSet["t|ServerMessage|tag"] == "<color=#00ff00>")
 
+-- Gradient helper
+SOAP_OnEvent("lobbyplus.config", "g|from|hex", "TextChanged", "#ff0000")
+SOAP_OnEvent("lobbyplus.config", "g|to|hex", "TextChanged", "#0000ff")
+SOAP_OnEvent("lobbyplus.config", "g|text", "TextChanged", "A B")
+check("gradient output", soapSet["g|out"] == "<color=#ff0000>A</color> <color=#0000ff>B</color>")
+SOAP_OnEvent("lobbyplus.config", "g|apply", "Clicked", nil)
+check("gradient applies host name", config.hostName == soapSet["g|out"])
+
 -- Preview buttons send to local chat with placeholders filled
 local localMsg
 ChatApi.AddLocalMessage = function(m) localMsg = m end
