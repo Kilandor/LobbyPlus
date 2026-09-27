@@ -50,8 +50,19 @@ SettingsManager.Register("DedicatedLobby", dlConfig, {
 	{ key = "playlistCooldown", type = "int", label = "Vote cooldown (s)", min = 0 },
 	{ key = "voteDuration", type = "int", label = "Vote duration (s)", min = 1 },
 	{ key = "serverMessage", type = "bool", label = "Show vote in server message" },
-	{ key = "votingMessage", type = "text", label = "Voting message" },
+	{ key = "votingMessage", type = "text", multiline = true, label = "Voting message", placeholders = {
+		{ "{vote_reason}", "Playlist being voted on" },
+		{ "{votes_yes}", "Number of yes votes" },
+		{ "{votes_no}", "Number of no votes" },
+		{ "{votes_needed}", "Yes votes needed to pass" },
+		{ "{vote_percent}", "Percent of players needed" },
+		{ "{time_remaining}", "Time left to vote" },
+		{ "{playlist_index} {playlist_length} {author_time}", "Same as the Server Message" }
+	} },
 	{ key = "voteSuccess", type = "text", label = "Vote success" },
 	{ key = "voteFailed", type = "text", label = "Vote failed" },
-	{ key = "votingEnded", type = "text", label = "Voting ended" }
+	{ key = "votingEnded", type = "text", multiline = true, label = "Voting ended", placeholders = {
+		{ "{vote_outcome}", "Vote success or Vote failed text" },
+		{ "{vote_reason} {votes_yes} {votes_no} {votes_needed} {vote_percent}", "Same as the voting message" }
+	} }
 })

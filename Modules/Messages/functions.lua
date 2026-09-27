@@ -1,9 +1,6 @@
 ----------------------------------------
--- Returns a random message from a message entry, or its override if set
+-- Returns a random message from a message entry
 function Messages_Pick(entry)
-	if entry.override and entry.override ~= "" then
-		return entry.override
-	end
 	return entry.messages[RoomService.GenerateRandomNumber(1, #entry.messages)]
 end
 

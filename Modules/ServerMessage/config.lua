@@ -56,9 +56,17 @@ smState.override = nil
 
 local refresh = function() ServerMessage_Refresh() end
 SettingsManager.Register("ServerMessage", smConfig, {
-	{ key = "message", type = "text", label = "Message", help = "Placeholders: {playlist_index} {playlist_length} {author_time} {tip} {tip_timer}", onChange = refresh },
+	{ key = "message", type = "text", multiline = true, height = 160, label = "Message", onChange = refresh, preview = function()
+		sendLocalMessage(formatServerMessage(smConfig.message, { tip = smConfig.tips[1] or "", tip_timer = 0 }))
+	end, placeholders = {
+		{ "{playlist_index}", "Position of the current level in the playlist" },
+		{ "{playlist_length}", "Number of levels in the playlist" },
+		{ "{author_time}", "Author time of the current level" },
+		{ "{tip}", "Current tip from the Tips list" },
+		{ "{tip_timer}", "Seconds the current tip has been shown" }
+	} },
 	{ key = "updateOnTimer", type = "bool", label = "Update every second", help = "Only needed for {tip_timer}" },
 	{ key = "showTips", section = "Tips", type = "bool", label = "Show tips", onChange = refresh },
 	{ key = "tipDuration", type = "int", label = "Tip duration (s)", min = 1 },
-	{ key = "tips", type = "list", label = "Tips" }
+	{ key = "tips", type = "list", label = "Tips", height = 330 }
 })

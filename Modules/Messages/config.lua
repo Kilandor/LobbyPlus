@@ -108,8 +108,6 @@ msgConfig.reminder = {
 	every = 4,
 	-- Overrides the normal hostname, set to nil to use the normal one
 	hostname = "<color=#51A9BB>H</color><color=#47A4C3>2</color><color=#3C9FCB>0</color><color=#319AD3>B</color><color=#2695DB>o</color><color=#2196F3>t</color>",
-	-- A fixed message to use instead of a random one (set with !setreminder), nil for random
-	override = nil,
 	messages = {
 		"H2O levels low. Refill your fluid tank.",
 		"Initiating hydration protocol. Drink depleted: 0ml.",
@@ -136,7 +134,6 @@ msgConfig.streamReminder = {
 	-- How many rounds between stream reminder messages
 	every = 2,
 	hostname = "<color=#FFA500>S</color><color=#FF9B1C>t</color><color=#FF902F>r</color><color=#FF853F>e</color><color=#FF793F>a</color><color=#FF6A00>m</color>",
-	override = nil,
 	messages = {
 		"Engaging stream protocol initiated... Connect to the source at <color=#9146FF>twitch.tv/kilandor</color>",
 		"Your favorite robot-approved stream is online. Access point: <color=#9146FF>twitch.tv/kilandor</color>",
@@ -150,18 +147,29 @@ msgConfig.streamReminder = {
 msgState.roundCounter = 0
 
 local settings = {}
-local function describe(key, label, extra)
+-- Preview in local chat, %1 is filled with a sample username
+local function preview(key)
+	return function()
+		local entry = msgConfig[key]
+		local message = Messages_Pick(entry)
+		if entry.userColor then
+			message = formatByIndex(message, "<color=" .. entry.userColor .. "><b><i>Player</i></b></color>")
+		end
+		sendLocalMessage(message, entry.color, entry.hostname)
+	end
+end
+local function describe(key, label, extra, placeholders)
 	table.insert(settings, { key = key .. ".enabled", type = "bool", label = "Enabled", section = label })
 	table.insert(settings, { key = key .. ".color", type = "color", label = "Color" })
 	for _, s in ipairs(extra or {}) do
 		s.key = key .. "." .. s.key
 		table.insert(settings, s)
 	end
-	table.insert(settings, { key = key .. ".messages", type = "list", label = "Messages" })
+	table.insert(settings, { key = key .. ".messages", type = "list", label = "Messages", help = "One is picked at random, add just one to always use it", placeholders = placeholders, preview = preview(key) })
 end
 describe("welcome", "Welcome", {
 	{ key = "userColor", type = "color", label = "Username color" }
-})
+}, { { "%1", "Username of the player who joined" } })
 describe("roundEnd", "Round end")
 describe("roundEndWarning", "End warning", {
 	{ key = "useAT", type = "bool", label = "Warn at AT time" },
@@ -172,12 +180,10 @@ describe("reset", "Reset reminder", {
 })
 describe("reminder", "Reminder", {
 	{ key = "every", type = "int", label = "Every X rounds", min = 1 },
-	{ key = "hostname", type = "text", label = "Host name" },
-	{ key = "override", type = "text", label = "Fixed message", help = "Empty for random" }
+	{ key = "hostname", type = "text", label = "Host name" }
 })
 describe("streamReminder", "Stream reminder", {
 	{ key = "every", type = "int", label = "Every X rounds", min = 1 },
-	{ key = "hostname", type = "text", label = "Host name" },
-	{ key = "override", type = "text", label = "Fixed message", help = "Empty for random" }
+	{ key = "hostname", type = "text", label = "Host name" }
 })
 SettingsManager.Register("Messages", msgConfig, settings)

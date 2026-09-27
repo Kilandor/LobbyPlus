@@ -1,11 +1,14 @@
 -- SOAP config window built from ModuleManager, SettingsManager and CommandManager
 -- Control ids: "m|Module" module enabled, "c|!cmd" command toggle, "s|Group|key" setting
+-- "t|Group|part" color tag helper, "p|Group|key" preview button
 ConfigWindow = {
 	id = "lobbyplus.config",
 	-- Text edits fire on every keystroke, they are applied on the next lobby timer tick
 	pending = {},
-	-- Color picked in the Core tab's color tag helper
-	tagHex = "#ffffff"
+	-- Color picked in the color tag helpers
+	tagHex = "#ffffff",
+	-- Tabs that get a color tag helper below Enabled
+	tagHelperGroups = { Messages = true, ServerMessage = true }
 }
 
 EventManager.Register("SOAP_OnEvent", "ConfigWindow_OnEvent")
@@ -96,11 +99,25 @@ local function settingControls(group, setting)
 		end
 		local tooltip = (help and (help .. "\n") or "") .. "One entry per line"
 		return {
-			row(id, setting.label, { type = "textedit", id = id, value = table.concat(lines, "\n"), multiline = true, width = CONTROL_WIDTH, height = LIST_HEIGHT }, tooltip),
+			row(id, setting.label, { type = "textedit", id = id, value = table.concat(lines, "\n"), multiline = true, width = CONTROL_WIDTH, height = setting.height or LIST_HEIGHT }, tooltip),
 			spacing(id)
 		}
 	end
-	return { row(id, setting.label, { type = "textedit", id = id, value = value or "", width = CONTROL_WIDTH }, help), spacing(id) }
+	local control = { type = "textedit", id = id, value = value or "", width = CONTROL_WIDTH }
+	if setting.multiline then
+		control.multiline = true
+		control.height = setting.height or LIST_HEIGHT
+	end
+	return { row(id, setting.label, control, help), spacing(id) }
+end
+
+-- Lists what each placeholder in a setting is replaced with
+local function placeholderHelp(id, placeholders)
+	local lines = {}
+	for _, p in ipairs(placeholders) do
+		table.insert(lines, p[1] .. "  -  " .. p[2])
+	end
+	return { row(id .. "|ph", "Placeholders", { type = "text", id = "ph|" .. id, value = table.concat(lines, "\n") }), spacing(id .. "|ph") }
 end
 
 local function addAll(target, items)
@@ -110,16 +127,17 @@ local function addAll(target, items)
 end
 
 -- Pick or type a color, copy the <color=#...> text into any text setting
-local function tagHelper()
+local function tagHelper(group)
+	local t = "t|" .. group .. "|"
 	local tag = "<color=" .. ConfigWindow.tagHex .. ">"
-	local pick = row("t|pick", "Color", { type = "coloredit", id = "t|pick", value = hexToColor(ConfigWindow.tagHex), width = 480 }, "Pick a color or type its hex")
-	table.insert(pick.children, { type = "textedit", id = "t|hex", value = ConfigWindow.tagHex, hint = "#rrggbb", width = 160 })
+	local pick = row(t .. "pick", "Color", { type = "coloredit", id = t .. "pick", value = hexToColor(ConfigWindow.tagHex), width = 480 }, "Pick a color or type its hex")
+	table.insert(pick.children, { type = "textedit", id = t .. "hex", value = ConfigWindow.tagHex, hint = "#rrggbb", width = 160 })
 	return {
-		{ type = "separator", id = "sep|tag", label = "Color tag helper" },
+		{ type = "separator", id = "sep|tag|" .. group, label = "Color tag helper" },
 		pick,
-		spacing("t|pick"),
-		row("t|tag", "Tag", { type = "textedit", id = "t|tag", value = tag, width = 480 }, "Select and copy (Ctrl+C) into a text setting, close it with </color>"),
-		spacing("t|tag")
+		spacing(t .. "pick"),
+		row(t .. "tag", "Tag", { type = "textedit", id = t .. "tag", value = tag, width = 480 }, "Select and copy (Ctrl+C) into a text setting, close it with </color>"),
+		spacing(t .. "tag", 8)
 	}
 end
 
@@ -134,6 +152,9 @@ local function settingsTab(group, tabLabel, moduleName)
 		table.insert(children, row("m|" .. moduleName, "Enabled", { type = "checkbox", id = "m|" .. moduleName, label = "", value = ModuleManager.IsEnabled(moduleName) }, "Turns the whole module on or off"))
 		table.insert(children, spacing("m|" .. moduleName, 8))
 	end
+	if ConfigWindow.tagHelperGroups[group] then
+		addAll(children, tagHelper(group))
+	end
 	local entry = SettingsManager.Groups[group]
 	if entry then
 		local sectionCount = 0
@@ -144,10 +165,16 @@ local function settingsTab(group, tabLabel, moduleName)
 				table.insert(children, { type = "separator", id = "sep|" .. group .. "|" .. sectionCount, label = setting.section or "Settings" })
 			end
 			addAll(children, settingControls(group, setting))
+			local id = "s|" .. group .. "|" .. setting.key
+			if setting.placeholders then
+				addAll(children, placeholderHelp(id, setting.placeholders))
+			end
+			if setting.preview then
+				local pid = "p|" .. group .. "|" .. setting.key
+				table.insert(children, row(pid, "", { type = "button", id = pid, label = "Preview" }, "Shows it in your local chat with sample values"))
+				table.insert(children, spacing(pid, 8))
+			end
 		end
-	end
-	if group == "Core" then
-		addAll(children, tagHelper())
 	end
 	return { label = tabLabel, children = children }
 end
@@ -274,17 +301,29 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			setControl("s" .. controlId:sub(2), hexToColor(value))
 		end
 	elseif kind == "t" then
+		local t = "t|" .. a .. "|"
 		local hex
-		if a == "pick" then
+		if b == "pick" then
 			hex = colorToHex(value)
-			if hex then setControl("t|hex", hex) end
-		elseif a == "hex" and isFullHex(value) then
+			if hex then setControl(t .. "hex", hex) end
+		elseif b == "hex" and isFullHex(value) then
 			hex = value:lower()
-			setControl("t|pick", hexToColor(hex))
+			setControl(t .. "pick", hexToColor(hex))
 		end
 		if hex then
 			ConfigWindow.tagHex = hex
-			setControl("t|tag", "<color=" .. hex .. ">")
+			setControl(t .. "tag", "<color=" .. hex .. ">")
+		end
+	elseif kind == "p" then
+		-- Apply typed edits first so the preview shows them
+		ConfigWindow_FlushPending()
+		local entry = SettingsManager.Groups[a]
+		local setting = entry and entry.byKey[b]
+		if setting and setting.preview then
+			local ok, err = pcall(setting.preview)
+			if not ok then
+				sendLocalMessage("Preview failed: " .. tostring(err), "red")
+			end
 		end
 	elseif kind == "s" then
 		local entry = SettingsManager.Groups[a]

@@ -168,10 +168,21 @@ check("hex box applies", config.modules.Messages.welcome.color == "#12ab34")
 check("hex box updates picker", soapSet["s|Messages|welcome.color"] and math.abs(soapSet["s|Messages|welcome.color"].g - 0xab / 255) < 0.001)
 SOAP_OnEvent("lobbyplus.config", "s|Messages|welcome.color", "ValueChanged", { r = 1, g = 1, b = 0, a = 1 })
 check("picker updates hex box", soapSet["x|Messages|welcome.color"] == "#ffff00")
-SOAP_OnEvent("lobbyplus.config", "t|pick", "ValueChanged", { r = 1, g = 0, b = 0, a = 1 })
-check("helper picker updates hex and tag", soapSet["t|hex"] == "#ff0000" and soapSet["t|tag"] == "<color=#ff0000>")
-SOAP_OnEvent("lobbyplus.config", "t|hex", "TextChanged", "#00FF00")
-check("helper hex updates picker and tag", soapSet["t|pick"].g == 1 and soapSet["t|tag"] == "<color=#00ff00>")
+SOAP_OnEvent("lobbyplus.config", "t|Messages|pick", "ValueChanged", { r = 1, g = 0, b = 0, a = 1 })
+check("helper picker updates hex and tag", soapSet["t|Messages|hex"] == "#ff0000" and soapSet["t|Messages|tag"] == "<color=#ff0000>")
+SOAP_OnEvent("lobbyplus.config", "t|ServerMessage|hex", "TextChanged", "#00FF00")
+check("helper hex updates picker and tag", soapSet["t|ServerMessage|pick"].g == 1 and soapSet["t|ServerMessage|tag"] == "<color=#00ff00>")
+
+-- Preview buttons send to local chat with placeholders filled
+local localMsg
+ChatApi.AddLocalMessage = function(m) localMsg = m end
+config.modules.Messages.welcome.messages = { "Hi %1" }
+SOAP_OnEvent("lobbyplus.config", "p|Messages|welcome.messages", "Clicked", nil)
+check("welcome preview fills %1", localMsg ~= nil and localMsg:find("Hi <color=", 1, true) ~= nil and not localMsg:find("%1", 1, true))
+config.modules.ServerMessage.message = "Track {playlist_index}/{playlist_length}"
+localMsg = nil
+SOAP_OnEvent("lobbyplus.config", "p|ServerMessage|message", "Clicked", nil)
+check("server message preview fills tags", localMsg ~= nil and not localMsg:find("{", 1, true))
 check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
 
 check("unload runs", (pcall(OnUnload)))
