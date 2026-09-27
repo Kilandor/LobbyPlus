@@ -3,7 +3,9 @@
 ConfigWindow = {
 	id = "lobbyplus.config",
 	-- Text edits fire on every keystroke, they are applied on the next lobby timer tick
-	pending = {}
+	pending = {},
+	-- Color picked in the Core tab's color tag helper
+	tagHex = "#ffffff"
 }
 
 EventManager.Register("SOAP_OnEvent", "ConfigWindow_OnEvent")
@@ -83,7 +85,11 @@ local function settingControls(group, setting)
 		end
 		return { row(id, setting.label, control, help), spacing(id) }
 	elseif setting.type == "color" then
-		return { row(id, setting.label, { type = "coloredit", id = id, value = hexToColor(value), width = 500 }, help), spacing(id) }
+		-- Picker plus a hex box ("x|..."), either one saves
+		-- Lua can't update controls in an open window, so the box shows the new hex after a rebuild
+		local r = row(id, setting.label, { type = "coloredit", id = id, value = hexToColor(value), width = 480 }, help)
+		table.insert(r.children, { type = "textedit", id = "x" .. id:sub(2), value = value or "", hint = "#rrggbb", width = 160, tooltip = "Hex, paste or type a color" })
+		return { r, spacing(id) }
 	elseif setting.type == "list" then
 		local lines = {}
 		for i, item in ipairs(value or {}) do
@@ -102,6 +108,20 @@ local function addAll(target, items)
 	for _, item in ipairs(items) do
 		table.insert(target, item)
 	end
+end
+
+-- Pick a color, press Update tag, copy the <color=#...> text into any text setting
+local function tagHelper()
+	local tag = "<color=" .. ConfigWindow.tagHex .. ">"
+	local pick = row("t|pick", "Color", { type = "coloredit", id = "t|pick", value = hexToColor(ConfigWindow.tagHex), width = 480 }, "Pick a color, then press Update tag")
+	table.insert(pick.children, { type = "button", id = "t|refresh", label = "Update tag", width = 160 })
+	return {
+		{ type = "separator", id = "sep|tag", label = "Color tag helper" },
+		pick,
+		spacing("t|pick"),
+		row("t|tag", "Tag", { type = "textedit", id = "t|tag", value = tag, width = 480 }, "Select and copy (Ctrl+C) into a text setting, close it with </color>"),
+		spacing("t|tag")
+	}
 end
 
 local function settingsTab(group, tabLabel, moduleName)
@@ -126,6 +146,9 @@ local function settingsTab(group, tabLabel, moduleName)
 			end
 			addAll(children, settingControls(group, setting))
 		end
+	end
+	if group == "Core" then
+		addAll(children, tagHelper())
 	end
 	return { label = tabLabel, children = children }
 end
@@ -233,6 +256,17 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 		ModuleManager.SetEnabled(a, value == true)
 	elseif kind == "c" then
 		commandToggle(a, value == true)
+	elseif kind == "x" then
+		-- Hex box next to a color picker, only full hex codes are applied
+		if type(value) == "string" and (value:match("^#%x%x%x%x%x%x$") or value:match("^#%x%x%x%x%x%x%x%x$")) then
+			ConfigWindow.pending[controlId] = { group = a, key = b, value = value:lower() }
+		end
+	elseif kind == "t" then
+		if a == "pick" then
+			ConfigWindow.tagHex = colorToHex(value) or ConfigWindow.tagHex
+		elseif a == "refresh" then
+			ConfigWindow_Open()
+		end
 	elseif kind == "s" then
 		local entry = SettingsManager.Groups[a]
 		local setting = entry and entry.byKey[b]

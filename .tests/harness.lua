@@ -158,6 +158,18 @@ check("color uses coloredit", ids["s|Messages|welcome.color"].type == "coloredit
 SOAP_OnEvent("lobbyplus.config", "s|Messages|welcome.color", "ValueChanged", { r = 0, g = 0.5, b = 1, a = 1 })
 check("color event stored as hex", config.modules.Messages.welcome.color == "#0080ff")
 check("hex round trip", colorToHex(hexToColor("#010203")) == "#010203" and colorToHex(hexToColor("#11223380")) == "#11223380")
+SOAP_OnEvent("lobbyplus.config", "x|Messages|welcome.color", "TextChanged", "#12ab3")
+RoomService_OnLobbyTimer(38)
+check("partial hex ignored", config.modules.Messages.welcome.color == "#0080ff")
+SOAP_OnEvent("lobbyplus.config", "x|Messages|welcome.color", "TextChanged", "#12AB34")
+RoomService_OnLobbyTimer(37)
+check("hex box applies", config.modules.Messages.welcome.color == "#12ab34")
+SOAP_OnEvent("lobbyplus.config", "t|pick", "ValueChanged", { r = 1, g = 0, b = 0, a = 1 })
+SOAP_OnEvent("lobbyplus.config", "t|refresh", "Click", nil)
+local tagIds = {}
+local function walkTag(list) for _, c in ipairs(list or {}) do if c.id then tagIds[c.id] = c end walkTag(c.children) for _, t in ipairs(c.tabs or {}) do walkTag(t.children) end end end
+walkTag(soapWindows["lobbyplus.config"].controls)
+check("tag helper shows picked color", tagIds["t|tag"].value == "<color=#ff0000>" and tagIds["x|Messages|welcome.color"].value == "#12ab34")
 check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
 
 check("unload runs", (pcall(OnUnload)))
