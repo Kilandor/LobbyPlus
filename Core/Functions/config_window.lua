@@ -270,7 +270,7 @@ local function settingsTab(group, tabLabel, moduleName)
 			end
 			if setting.preview then
 				local pid = "p|" .. group .. "|" .. setting.key
-				table.insert(children, row(pid, "", { type = "button", id = pid, label = "Preview" }, "Shows it in your local chat with sample values"))
+				table.insert(children, row(pid, "", { type = "button", id = pid, label = setting.previewLabel or "Preview" }, setting.previewHelp or "Shows it in your local chat with sample values"))
 				table.insert(children, spacing(pid, 8))
 			end
 		end
@@ -507,6 +507,18 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			local ok, err = pcall(setting.preview)
 			if not ok then
 				sendLocalMessage("Preview failed: " .. tostring(err), "red")
+			end
+			-- The button may have changed the setting, show its current value
+			local value = SettingsManager.Get(a, b)
+			if setting.type == "list" then
+				local lines = {}
+				for i, item in ipairs(value or {}) do
+					lines[i] = tostring(item)
+				end
+				value = table.concat(lines, "\n")
+			end
+			if setting.type ~= "color" then
+				setControl("s|" .. a .. "|" .. b, value)
 			end
 		end
 	elseif kind == "s" then

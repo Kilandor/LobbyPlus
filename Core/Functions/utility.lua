@@ -1,5 +1,26 @@
--- Checks if the player is an admin
+-- SteamID64 of the player running the script, nil if RoomService can't tell
+function getLocalSteamID()
+	if not RoomService.GetLocalSteamID then
+		return nil
+	end
+	local ok, id = pcall(RoomService.GetLocalSteamID)
+	if not ok or id == nil or id == "" then
+		return nil
+	end
+	return tostring(id)
+end
+
+-- Checks if the player is the one running the script
+function isHost(steamId)
+	local localId = getLocalSteamID()
+	return localId ~= nil and localId == tostring(steamId)
+end
+
+-- Checks if the player is an admin, the host always is
 function isAdmin(steamId)
+	if isHost(steamId) then
+		return true
+	end
 	for _, adminID in pairs(config.adminList) do
 		if adminID == steamId then
 			return true

@@ -75,5 +75,23 @@ config.commands = {
 -- Settings descriptions used by the config window
 SettingsManager.Register("Core", config, {
 	{ key = "hostName", type = "text", label = "Host name", help = "Name the bot uses in chat, supports color tags" },
-	{ key = "adminList", type = "list", label = "Admins", help = "SteamID64 of players allowed to use admin commands" }
+	{ key = "adminList", type = "list", label = "Admins", help = "SteamID64 of players allowed to use admin commands, the host always is",
+		previewLabel = "Add my SteamID", previewHelp = "Adds your own SteamID to the list", preview = function()
+			local id = getLocalSteamID()
+			if not id then
+				sendLocalMessage("Needs a RoomService version with GetLocalSteamID", "red")
+				return
+			end
+			local list = {}
+			for i, item in ipairs(config.adminList) do
+				if item == id then
+					sendLocalMessage("Your SteamID is already an admin", "yellow")
+					return
+				end
+				list[i] = item
+			end
+			table.insert(list, id)
+			SettingsManager.Set("Core", "adminList", list)
+			sendLocalMessage("Added your SteamID to the admins", "green")
+		end }
 })
