@@ -1,0 +1,173 @@
+-- Saves settings, module and command toggles through RoomService storage
+-- "settings" holds the current setup, loaded on start and saved after changes
+-- "presets" holds named copies, { [name] = snapshot }
+Storage = {
+	settingsFile = "lobbyplus_settings",
+	presetsFile = "lobbyplus_presets",
+	version = 1
+}
+
+EventManager.Register("RoomService_OnLobbyTimer", "Storage_OnLobbyTimer")
+
+-- RoomService versions without SaveData/LoadData just don't persist
+function Storage_Available()
+	return RoomService.SaveData ~= nil and RoomService.LoadData ~= nil
+end
+
+----------------------------------------
+-- Snapshot of every setting plus module and command toggles
+function Settings_Export()
+	local data = { version = Storage.version, settings = {}, modules = {}, commands = {} }
+	for _, group in ipairs(SettingsManager.Order) do
+		local values = {}
+		for _, setting in ipairs(SettingsManager.Groups[group].list) do
+			local value = SettingsManager.Get(group, setting.key)
+			if value ~= nil then
+				values[setting.key] = value
+			end
+		end
+		data.settings[group] = values
+	end
+	for _, name in ipairs(ModuleManager.Order) do
+		data.modules[name] = ModuleManager.IsEnabled(name)
+	end
+	for _, group in pairs(config.commands) do
+		for cmd, enabled in pairs(group) do
+			data.commands[cmd] = enabled
+		end
+	end
+	return data
+end
+
+-- Applies a snapshot, unknown or invalid entries are skipped
+-- silent: skip onChange and module hooks (on load, before ModuleManager.Startup)
+-- Returns the number of skipped entries
+function Settings_Import(data, silent)
+	local skipped = 0
+	if type(data) ~= "table" then
+		return 1
+	end
+	for group, values in pairs(data.settings or {}) do
+		local entry = SettingsManager.Groups[group]
+		for key, value in pairs(values) do
+			local setting = entry and entry.byKey[key]
+			-- JSON can't tell an empty list from an empty object
+			if setting and setting.type == "list" and type(value) == "table" and next(value) == nil then
+				value = {}
+			end
+			if not setting or not SettingsManager.Set(group, key, value, silent) then
+				skipped = skipped + 1
+			end
+		end
+	end
+	for name, enabled in pairs(data.modules or {}) do
+		if not ModuleManager.Get(name) then
+			skipped = skipped + 1
+		elseif silent then
+			config.modules[name].enabled = enabled == true
+		else
+			ModuleManager.SetEnabled(name, enabled == true)
+		end
+	end
+	for cmd, enabled in pairs(data.commands or {}) do
+		if CommandManager.Get(cmd) then
+			commandToggle(cmd, enabled == true)
+		else
+			skipped = skipped + 1
+		end
+	end
+	return skipped
+end
+
+----------------------------------------
+function Settings_Save()
+	if not Storage_Available() then
+		return false
+	end
+	Storage.dirty = false
+	return RoomService.SaveData(Storage.settingsFile, Settings_Export())
+end
+
+-- Loads saved settings over the defaults in the config files
+function Settings_Load()
+	if not Storage_Available() then
+		return false
+	end
+	local data = RoomService.LoadData(Storage.settingsFile)
+	if not data then
+		return false
+	end
+	local skipped = Settings_Import(data, true)
+	if skipped > 0 then
+		Zua.LogWarning("Settings: skipped " .. skipped .. " unknown or invalid entries")
+	end
+	Storage.dirty = false
+	return true
+end
+
+-- Changes are saved on the next lobby timer tick, so typing saves once
+function Settings_MarkDirty()
+	Storage.dirty = true
+end
+
+function Storage_OnLobbyTimer()
+	if Storage.dirty then
+		Settings_Save()
+	end
+end
+
+----------------------------------------
+-- Presets
+
+function Presets_All()
+	if not Storage_Available() then
+		return {}
+	end
+	return RoomService.LoadData(Storage.presetsFile) or {}
+end
+
+-- Preset names sorted for display
+function Presets_Names()
+	local names = {}
+	for name, _ in pairs(Presets_All()) do
+		table.insert(names, name)
+	end
+	table.sort(names, function(a, b) return a:lower() < b:lower() end)
+	return names
+end
+
+-- "|" is the config window id separator, so it can't be in a name
+function Presets_CleanName(name)
+	name = tostring(name or ""):gsub("|", ""):match("^%s*(.-)%s*$")
+	return name
+end
+
+function Presets_Save(name)
+	name = Presets_CleanName(name)
+	if name == "" or not Storage_Available() then
+		return false
+	end
+	local presets = Presets_All()
+	presets[name] = Settings_Export()
+	return RoomService.SaveData(Storage.presetsFile, presets)
+end
+
+-- Returns true and the skipped count, or false if the preset doesn't exist
+function Presets_Load(name)
+	local data = Presets_All()[name]
+	if not data then
+		return false
+	end
+	local skipped = Settings_Import(data, false)
+	Settings_MarkDirty()
+	return true, skipped
+end
+
+function Presets_Delete(name)
+	local presets = Presets_All()
+	if presets[name] == nil then
+		return false
+	end
+	presets[name] = nil
+	return RoomService.SaveData(Storage.presetsFile, presets)
+end

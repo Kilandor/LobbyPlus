@@ -25,6 +25,9 @@ function OnLoad()
 	
 	updateLevelInfo()
 	
+	-- Saved settings replace the config file defaults
+	Settings_Load()
+	
 	-- Apply settings of every enabled module (lobby name, voteskip, server message, ...)
 	ModuleManager.Startup()
 	
@@ -38,6 +41,9 @@ end
 ----------------------------------------
 --Called when we unload the script
 function OnUnload()
+	-- Catches changes made by commands that write config directly
+	Settings_Save()
+	
 	-- Let every enabled module reset what it changed (voteskip, points, server message, lobby name, ...)
 	ModuleManager.Shutdown()
 	

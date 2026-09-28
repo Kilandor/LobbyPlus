@@ -9,6 +9,6 @@
     "ChatApi",
     "EventManager",
     "CommandManager",
-    "ModuleManager", "SettingsManager", "SOAP", "ConfigWindow"
+    "ModuleManager", "SettingsManager", "SOAP", "ConfigWindow", "Storage"
   ]
 }

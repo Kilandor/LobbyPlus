@@ -21,6 +21,9 @@ end
 
 -- Enable or Disables a command
 function commandToggle(cmd, status)
+	if Settings_MarkDirty then
+		Settings_MarkDirty()
+	end
 	for groupName, group in pairs(config.commands) do
 		for key, _ in pairs(group) do
 			if key == cmd then

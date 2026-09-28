@@ -1,6 +1,7 @@
 -- SOAP config window built from ModuleManager, SettingsManager and CommandManager
 -- Control ids: "m|Module" module enabled, "c|!cmd" command toggle, "s|Group|key" setting
 -- "t|Group|part" color tag helper, "p|Group|key" preview button
+-- "g|part" gradient helper, "P|action|name" presets
 ConfigWindow = {
 	id = "lobbyplus.config",
 	-- Text edits fire on every keystroke, they are applied on the next lobby timer tick
@@ -10,7 +11,11 @@ ConfigWindow = {
 	-- Tabs that get a color tag helper below Enabled
 	tagHelperGroups = { Messages = true, ServerMessage = true },
 	-- Core tab gradient helper
-	gradient = { from = "#ff69b4", to = "#956a81", text = "Byte_B0t" }
+	gradient = { from = "#ff69b4", to = "#956a81", text = "Byte_B0t" },
+	-- Name typed in the presets section
+	presetName = "",
+	-- Rebuild the window on the next tick, it can't be replaced from inside its own event
+	reopen = false
 }
 
 EventManager.Register("SOAP_OnEvent", "ConfigWindow_OnEvent")
@@ -193,6 +198,32 @@ local function gradientHelper()
 	}
 end
 
+-- Save the current setup under a name, load or delete saved ones
+local function presetsSection()
+	local children = { { type = "separator", id = "sep|presets", label = "Presets" } }
+	if not Storage_Available() then
+		table.insert(children, { type = "text", id = "P|none", value = "Needs a RoomService version with SaveData/LoadData, settings are not saved" })
+		table.insert(children, spacing("P|none", 8))
+		return children
+	end
+	local save = row("P|name", "Save as", { type = "textedit", id = "P|name", value = ConfigWindow.presetName, hint = "Preset name", width = 480 }, "Saves every setting, module and command toggle. An existing name is replaced")
+	table.insert(save.children, { type = "button", id = "P|save", label = "Save" })
+	table.insert(children, save)
+	table.insert(children, spacing("P|name"))
+	local names = Presets_Names()
+	if #names == 0 then
+		table.insert(children, { type = "text", id = "P|empty", value = "No presets saved yet" })
+	end
+	for _, name in ipairs(names) do
+		local r = row("P|" .. name, name, { type = "button", id = "P|load|" .. name, label = "Load" })
+		table.insert(r.children, { type = "button", id = "P|delete|" .. name, label = "Delete" })
+		table.insert(children, r)
+		table.insert(children, spacing("P|" .. name))
+	end
+	table.insert(children, spacing("P|end", 8))
+	return children
+end
+
 local function settingsTab(group, tabLabel, moduleName)
 	local children = {}
 	if moduleName then
@@ -203,6 +234,9 @@ local function settingsTab(group, tabLabel, moduleName)
 		end
 		table.insert(children, row("m|" .. moduleName, "Enabled", { type = "checkbox", id = "m|" .. moduleName, label = "", value = ModuleManager.IsEnabled(moduleName) }, "Turns the whole module on or off"))
 		table.insert(children, spacing("m|" .. moduleName, 8))
+	end
+	if group == "Core" then
+		addAll(children, presetsSection())
 	end
 	if ConfigWindow.tagHelperGroups[group] then
 		addAll(children, tagHelper(group))
@@ -393,6 +427,35 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			return
 		end
 		setControl("g|out", gradientText(g.text, g.from, g.to))
+	elseif kind == "P" then
+		if a == "name" then
+			ConfigWindow.presetName = value or ""
+		elseif a == "save" then
+			local name = Presets_CleanName(ConfigWindow.presetName)
+			if name == "" then
+				sendLocalMessage("Enter a preset name first", "red")
+			elseif Presets_Save(name) then
+				sendLocalMessage("Preset saved: " .. name, "green")
+				ConfigWindow.presetName = ""
+				ConfigWindow.reopen = true
+			else
+				sendLocalMessage("Preset could not be saved", "red")
+			end
+		elseif a == "load" then
+			ConfigWindow.pending = {}
+			local ok, skipped = Presets_Load(b)
+			if ok then
+				sendLocalMessage("Preset loaded: " .. b .. (skipped > 0 and (" (" .. skipped .. " entries skipped)") or ""), "green")
+				ConfigWindow.reopen = true
+			else
+				sendLocalMessage("Preset not found: " .. b, "red")
+			end
+		elseif a == "delete" then
+			if Presets_Delete(b) then
+				sendLocalMessage("Preset deleted: " .. b, "green")
+				ConfigWindow.reopen = true
+			end
+		end
 	elseif kind == "p" then
 		-- Apply typed edits first so the preview shows them
 		ConfigWindow_FlushPending()
@@ -436,5 +499,9 @@ function ConfigWindow_FlushPending()
 	ConfigWindow.pending = {}
 	for _, change in pairs(pending) do
 		applySetting(change.group, change.key, change.value)
+	end
+	if ConfigWindow.reopen then
+		ConfigWindow.reopen = false
+		ConfigWindow_Open()
 	end
 end

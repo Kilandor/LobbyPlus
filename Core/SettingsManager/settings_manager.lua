@@ -85,9 +85,9 @@ function SettingsManager.Validate(setting, value)
 	return value
 end
 
--- Sets a setting after validating it, then calls its onChange
+-- Sets a setting after validating it, then calls its onChange (skipped when silent)
 -- Returns true, or false and an error message
-function SettingsManager.Set(group, key, value)
+function SettingsManager.Set(group, key, value, silent)
 	local entry = SettingsManager.Groups[group]
 	local setting = entry and entry.byKey[key]
 	if not setting then
@@ -102,7 +102,10 @@ function SettingsManager.Set(group, key, value)
 		return false, "Invalid path " .. key
 	end
 	parent[last] = checked
-	if setting.onChange then
+	if Settings_MarkDirty then
+		Settings_MarkDirty()
+	end
+	if setting.onChange and not silent then
 		local success, cbErr = pcall(setting.onChange, checked)
 		if not success then
 			Zua.LogError("CRITICAL: onChange failed for " .. group .. "." .. key .. ". Error: " .. tostring(cbErr))

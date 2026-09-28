@@ -28,6 +28,16 @@ SOAP = {
 	Set = function(win, id, v) soapSet[id] = v end
 }
 RoomService = stubApi("RoomService"); ChatApi = stubApi("ChatApi"); LevelApi = stubApi("LevelApi"); DedicatedLobby = stubApi("DedicatedLobby")
+-- In-memory RoomService storage, copies like a JSON round trip would
+local storage = {}
+local function deepCopy(v)
+	if type(v) ~= "table" then return v end
+	local c = {}
+	for k, x in pairs(v) do c[k] = deepCopy(x) end
+	return c
+end
+RoomService.SaveData = function(name, data) storage[name] = deepCopy(data); return true end
+RoomService.LoadData = function(name) return deepCopy(storage[name]) end
 
 dofile(arg[1])
 
@@ -196,9 +206,29 @@ SOAP_OnEvent("lobbyplus.config", "p|ServerMessage|message", "Clicked", nil)
 check("server message preview fills tags", localMsg ~= nil and not localMsg:find("{", 1, true))
 check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
 
+-- Storage: settings saved on tick, presets round trip
+SettingsManager.Set("Core", "hostName", "Saved")
+RoomService_OnLobbyTimer(5)
+check("settings saved on tick", storage.lobbyplus_settings and storage.lobbyplus_settings.settings.Core.hostName == "Saved")
+SOAP_OnEvent("lobbyplus.config", "P|name", "TextChanged", "Test|One")
+SOAP_OnEvent("lobbyplus.config", "P|save", "Clicked", nil)
+check("preset saved with clean name", storage.lobbyplus_presets and storage.lobbyplus_presets.TestOne ~= nil)
+SettingsManager.Set("Core", "hostName", "Changed")
+ModuleManager.SetEnabled("Messages", false)
+SOAP_OnEvent("lobbyplus.config", "P|load|TestOne", "Clicked", nil)
+check("preset load restores", config.hostName == "Saved" and ModuleManager.IsEnabled("Messages"))
+RoomService_OnLobbyTimer(4)
+local presetRow = false
+local function findId(t) if type(t) ~= "table" then return end if t.id == "P|load|TestOne" then presetRow = true end for _, v in pairs(t) do findId(v) end end
+findId(soapWindows["lobbyplus.config"])
+check("window rebuilt with preset row", presetRow and soapOpen["lobbyplus.config"])
+SOAP_OnEvent("lobbyplus.config", "P|delete|TestOne", "Clicked", nil)
+check("preset deleted", storage.lobbyplus_presets.TestOne == nil)
+
 check("unload runs", (pcall(OnUnload)))
 check("unload removes config window", soapWindows["lobbyplus.config"] == nil)
 check("reload works (no duplicate window)", (pcall(OnLoad)))
+check("reload restores saved settings", config.hostName == "Saved")
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

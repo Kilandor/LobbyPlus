@@ -71,6 +71,9 @@ function ModuleManager.SetEnabled(name, enabled)
 		return true
 	end
 	config.modules[name].enabled = enabled
+	if Settings_MarkDirty then
+		Settings_MarkDirty()
+	end
 
 	ModuleManager.CallHook(name, enabled and "onEnable" or "onDisable")
 	return true
