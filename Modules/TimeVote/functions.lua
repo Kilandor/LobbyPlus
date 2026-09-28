@@ -59,7 +59,7 @@ VoteManager.Register("TimeVote", {
 		return math.max(1, players - 1)
 	end,
 	onUpdate = function(vote)
-		ServerMessage_SetOverride(tvConfig.votingMessage, TimeVote_Params(vote))
+		ServerMessage_SetOverride(tvConfig.votingMessage, TimeVote_Params(vote), tvConfig.appendMessage)
 		if not tvState.minReachedSent and VoteManager.Total(vote) >= VoteManager.Needed(vote) then
 			tvState.minReachedSent = true
 			sendChatMessage(tvConfig.minReachedChat)
@@ -86,7 +86,7 @@ VoteManager.Register("TimeVote", {
 		sendChatMessage(text)
 		tvState.resultTicks = tvConfig.resultDuration
 		if tvState.resultTicks > 0 then
-			ServerMessage_SetOverride(tvConfig.resultMessage, params)
+			ServerMessage_SetOverride(tvConfig.resultMessage, params, tvConfig.appendMessage)
 		else
 			ServerMessage_ClearOverride()
 		end

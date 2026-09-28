@@ -8,22 +8,32 @@ function ServerMessage_Refresh()
 		RoomService.RemoveServerMessage()
 		return
 	end
-	if smState.override then
-		setServerMessage(smState.override.message, 0, smState.override.params)
+	local override = smState.override
+	if override and not override.append then
+		setServerMessage(override.message, 0, override.params)
 		return
 	end
 	local params = {
 		tip = smConfig.showTips and smConfig.tips[smState.tipIndex] or "",
 		tip_timer = global.time % smConfig.tipDuration
 	}
-	setServerMessage(smConfig.message, 0, params)
+	local message = smConfig.message
+	if override then
+		-- Added below the normal message, its placeholders win
+		for k, v in pairs(override.params or {}) do
+			params[k] = v
+		end
+		message = message .. "<br>" .. override.message
+	end
+	setServerMessage(message, 0, params)
 end
 
 ----------------------------------------
 -- Temporarily replaces the server message, e.g. while a vote runs
+-- append: add it below the normal message instead of replacing it
 -- Call again to update its params, ServerMessage_ClearOverride to go back
-function ServerMessage_SetOverride(message, params)
-	smState.override = { message = message, params = params }
+function ServerMessage_SetOverride(message, params, append)
+	smState.override = { message = message, params = params, append = append == true }
 	ServerMessage_Refresh()
 end
 

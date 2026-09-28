@@ -25,6 +25,8 @@ tvConfig.longTime = 180
 -- How long the result stays in the server message, in seconds
 tvConfig.resultDuration = 5
 
+-- Add the vote below the normal server message, off replaces it
+tvConfig.appendMessage = true
 -- Shown in the server message while the vote runs (needs the Server Message module)
 -- {short_time} {long_time} {reset_time} time each option sets
 -- {votes_short} {votes_long} {votes_reset} votes for each option
@@ -59,6 +61,7 @@ SettingsManager.Register("TimeVote", tvConfig, {
 	{ key = "shortTime", type = "int", label = "!vr1 round time (s)", min = 10 },
 	{ key = "longTime", type = "int", label = "!vr2 round time (s)", min = 10 },
 	{ key = "resultDuration", type = "int", label = "Result shown for (s)", min = 0 },
+	{ key = "appendMessage", type = "bool", label = "Add vote below the server message", help = "Off replaces the server message while the vote shows" },
 	{ key = "votingMessage", type = "text", multiline = true, label = "Voting message", placeholders = {
 		{ "{short_time} {long_time} {reset_time}", "Time each option sets" },
 		{ "{votes_short} {votes_long} {votes_reset}", "Votes for each option" },
