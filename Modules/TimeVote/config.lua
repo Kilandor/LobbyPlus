@@ -54,27 +54,27 @@ tvState.resultTicks = 0
 tvState.minReachedSent = false
 
 SettingsManager.Register("TimeVote", tvConfig, {
-	{ key = "startMulti", type = "number", label = "Opens at author time x", min = 0 },
+	{ key = "startMulti", section = "Timing", type = "number", label = "Opens at author time x", min = 0 },
 	{ key = "minStart", type = "int", label = "Opens no earlier than (s left)", min = 5 },
 	{ key = "closeAt", type = "int", label = "Closes at (s left)", min = 0 },
 	{ key = "minVotes", type = "int", label = "Votes needed", min = 1, help = "With this many players or fewer, players - 1" },
-	{ key = "shortTime", type = "int", label = "!vr1 round time (s)", min = 10 },
+	{ key = "shortTime", section = "Options", type = "int", label = "!vr1 round time (s)", min = 10 },
 	{ key = "longTime", type = "int", label = "!vr2 round time (s)", min = 10 },
-	{ key = "resultDuration", type = "int", label = "Result shown for (s)", min = 0 },
+	{ key = "resultDuration", section = "Server message", type = "int", label = "Result shown for (s)", min = 0 },
 	{ key = "appendMessage", type = "bool", label = "Add vote below the server message", help = "Off replaces the server message while the vote shows" },
-	{ key = "votingMessage", type = "text", multiline = true, label = "Voting message", placeholders = {
+	{ key = "votingMessage", section = "Voting message", type = "text", multiline = true, label = "Voting message", placeholders = {
 		{ "{short_time} {long_time} {reset_time}", "Time each option sets" },
 		{ "{votes_short} {votes_long} {votes_reset}", "Votes for each option" },
 		{ "{votes_total} {votes_needed}", "Total votes and votes needed" },
 		{ "{time_remaining}", "Time left to vote" }
 	} },
-	{ key = "resultMessage", type = "text", multiline = true, label = "Result message", placeholders = {
+	{ key = "resultMessage", section = "Result message", type = "text", multiline = true, label = "Result message", placeholders = {
 		{ "{vote_result}", "Passed, failed or no votes text" },
 		{ "{votes_short} {votes_long} {votes_reset} {votes_total} {votes_needed}", "Same as the voting message" }
 	} },
-	{ key = "passedText", type = "text", label = "Passed", placeholders = { { "{winner}", "The winning option" } } },
+	{ key = "passedText", section = "Result texts", type = "text", label = "Passed", placeholders = { { "{winner}", "The winning option" } } },
 	{ key = "failedText", type = "text", label = "Failed", placeholders = { { "{votes_needed}", "Votes needed" } } },
 	{ key = "noVotesText", type = "text", label = "No votes" },
-	{ key = "startChat", type = "text", label = "Vote started chat" },
+	{ key = "startChat", section = "Chat", type = "text", label = "Vote started chat" },
 	{ key = "minReachedChat", type = "text", label = "Enough votes chat" }
 })
