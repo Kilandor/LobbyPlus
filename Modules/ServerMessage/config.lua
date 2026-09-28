@@ -17,7 +17,7 @@ EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded", 
 
 --smConfig.message = "<color=#a8e0f0>Track: {playlist_index}/{playlist_length}</color>"
 --smConfig.message = "<size=15em><color=red>Test Lobby may close at any time</color></size>"
-smConfig.message = "<align=left><size=200%><voffset=-1em>" .. "<nobr><b>Streaming on <color=#9146FF>twitch.tv/kilandor</color></b></nobr><margin-right=50%><br></voffset>" .. "<size=125%><color=#d400b4>Authortime</color>: {author_time}<br></size>"
+smConfig.message = "<align=left><size=125%><b>Welcome to the lobby!</b></size><br>" .. "Track <color=#a8e0f0>{playlist_index}/{playlist_length}</color> - <color=#d400b4>Author time</color>: {author_time}<br>" .. "{tip}"
 
 -- Updates the server message every second, only needed for {tip_timer}
 -- Tips rotate either way
