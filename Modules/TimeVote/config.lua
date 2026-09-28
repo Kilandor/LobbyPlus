@@ -1,0 +1,75 @@
+local tvConfig, tvState = ModuleManager.Register("TimeVote", {
+	label = "Time Vote",
+	description = "Near the end of a round players vote for more time or to reset the round time",
+	enabled = false,
+	onDisable = function() TimeVote_Stop() end
+})
+
+EventManager.Register("RoomService_OnLobbyTimer", "TimeVote_OnLobbyTimer", "TimeVote")
+EventManager.Register("RacingApi_OnLevelLoaded", "TimeVote_OnLevelLoaded", "TimeVote")
+
+----------------------------------------
+-- When the vote opens, in seconds left in the round
+-- It opens at the author time x startMulti, but never earlier than minStart
+tvConfig.startMulti = 1.5
+tvConfig.minStart = 90
+-- Seconds left in the round when the vote closes
+tvConfig.closeAt = 2
+-- Votes needed to pass, with this many players or fewer it is players - 1
+tvConfig.minVotes = 4
+-- Round time each option sets, in seconds, reset goes back to the normal round length
+tvConfig.shortTime = 60
+tvConfig.longTime = 180
+-- How long the result stays in the server message, in seconds
+tvConfig.resultDuration = 5
+
+-- Shown in the server message while the vote runs (needs the Server Message module)
+-- {short_time} {long_time} {reset_time} time each option sets
+-- {votes_short} {votes_long} {votes_reset} votes for each option
+-- {votes_total} {votes_needed} {time_remaining}
+tvConfig.votingMessage = "<align=left><size=2em><b><#FFD700>Need more time?</color></b> <#ADD8E6>[{time_remaining}]</color></size><br><size=1.2em><#90EE90>!vr1</color> = {short_time} | <#90EE90>!vr2</color> = {long_time} | <#90EE90>!vr3</color> = reset {reset_time}<br>Votes (<#90EE90>{votes_short}</color>/<#90EE90>{votes_long}</color>/<#90EE90>{votes_reset}</color>) - Total <#ffae42>{votes_total}</color>/<#ffae42>{votes_needed}</color></size></align>"
+-- Shown in the server message when the vote ends
+-- {vote_result} one of the texts below, plus the voting message placeholders
+tvConfig.resultMessage = "<align=left><size=2em><b>{vote_result}</b></size><br><size=1.2em>Votes (<#90EE90>{votes_short}</color>/<#90EE90>{votes_long}</color>/<#90EE90>{votes_reset}</color>) - Total <#ffae42>{votes_total}</color>/<#ffae42>{votes_needed}</color></size></align>"
+-- Result texts, also sent to chat
+-- {winner} the winning option
+tvConfig.passedText = "Winner: <#90EE90>{winner}</color>"
+tvConfig.failedText = "<#ff5252>Vote failed, {votes_needed} votes needed</color>"
+tvConfig.noVotesText = "<#cccccc>No votes, ending the round</color>"
+-- Chat messages
+tvConfig.startChat = "<b><#FFD700>Need more time? Vote with !vr1, !vr2 or !vr3</color></b>"
+tvConfig.minReachedChat = "<b><#90EE90>Enough votes!</color></b> The round time changes when the vote closes."
+
+-- Time Vote module state
+-- Seconds left when the vote opens this round, -1 until a level loads
+tvState.startAt = -1
+-- Already voted this round
+tvState.done = false
+-- Seconds the result is still shown
+tvState.resultTicks = 0
+tvState.minReachedSent = false
+
+SettingsManager.Register("TimeVote", tvConfig, {
+	{ key = "startMulti", type = "number", label = "Opens at author time x", min = 0 },
+	{ key = "minStart", type = "int", label = "Opens no earlier than (s left)", min = 5 },
+	{ key = "closeAt", type = "int", label = "Closes at (s left)", min = 0 },
+	{ key = "minVotes", type = "int", label = "Votes needed", min = 1, help = "With this many players or fewer, players - 1" },
+	{ key = "shortTime", type = "int", label = "!vr1 round time (s)", min = 10 },
+	{ key = "longTime", type = "int", label = "!vr2 round time (s)", min = 10 },
+	{ key = "resultDuration", type = "int", label = "Result shown for (s)", min = 0 },
+	{ key = "votingMessage", type = "text", multiline = true, label = "Voting message", placeholders = {
+		{ "{short_time} {long_time} {reset_time}", "Time each option sets" },
+		{ "{votes_short} {votes_long} {votes_reset}", "Votes for each option" },
+		{ "{votes_total} {votes_needed}", "Total votes and votes needed" },
+		{ "{time_remaining}", "Time left to vote" }
+	} },
+	{ key = "resultMessage", type = "text", multiline = true, label = "Result message", placeholders = {
+		{ "{vote_result}", "Passed, failed or no votes text" },
+		{ "{votes_short} {votes_long} {votes_reset} {votes_total} {votes_needed}", "Same as the voting message" }
+	} },
+	{ key = "passedText", type = "text", label = "Passed", placeholders = { { "{winner}", "The winning option" } } },
+	{ key = "failedText", type = "text", label = "Failed", placeholders = { { "{votes_needed}", "Votes needed" } } },
+	{ key = "noVotesText", type = "text", label = "No votes" },
+	{ key = "startChat", type = "text", label = "Vote started chat" },
+	{ key = "minReachedChat", type = "text", label = "Enough votes chat" }
+})

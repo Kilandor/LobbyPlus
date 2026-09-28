@@ -60,7 +60,7 @@ check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
 check("Leaderboard registered", ModuleManager.Get("Leaderboard") ~= nil)
-check("all modules registered", #ModuleManager.Order == 5 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby"))
+check("all modules registered", #ModuleManager.Order == 6 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby"))
 check("config table shared", config.modules.Leaderboard.showMedals == true)
 check("enabled by default", ModuleManager.IsEnabled("Leaderboard") and config.modules.Leaderboard.enabled == true)
 check("unknown/core counts as enabled", ModuleManager.IsEnabled(nil) and ModuleManager.IsEnabled("Nope"))
@@ -125,7 +125,7 @@ CommandManager.Execute("!setserver", "1", "u", "!setserver true", { "true" })
 check("setserver re-enables module", ModuleManager.IsEnabled("ServerMessage"))
 
 -- Settings descriptions
-check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 6)
+check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 7)
 check("nested get", SettingsManager.Get("Messages", "welcome.enabled") == true)
 check("nested set", SettingsManager.Set("Messages", "reset.extraTime", "15") and config.modules.Messages.reset.extraTime == 15)
 check("range rejected", not SettingsManager.Set("Lobby", "voteSkipPercent", 150) and config.modules.Lobby.voteSkipPercent == 60)
@@ -150,7 +150,7 @@ local function walk(list)
 end
 walk(win.controls)
 check("window controls have unique ids", dupes == 0 and missing == 0)
-check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 5 and win.controls[1].tabs[2].label == "Commands")
+check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 6 and win.controls[1].tabs[2].label == "Commands")
 check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit" and ids["r|s|Core|hostName"].type == "horizontal")
 check("list setting joined by lines", ids["s|Lobby|names"].value:find("^Cozy Kart Cruise\nChillax Racers\n") ~= nil)
 
@@ -260,6 +260,49 @@ check("unload runs", (pcall(OnUnload)))
 check("unload removes config window", soapWindows["lobbyplus.config"] == nil)
 check("reload works (no duplicate window)", (pcall(OnLoad)))
 check("reload restores saved settings", config.hostName == "Updated")
+
+-- Generic votes: changing votes and ties
+VoteManager.Register("TestVote", { options = { { id = "yes", label = "Yes" }, { id = "no", label = "No" } }, allowChange = true, tieFirst = true,
+	needed = function() return 2 end, onEnd = function(v, r) testVoteResult = r end })
+VoteManager.Start("TestVote", 3)
+check("vote can't start twice", VoteManager.Start("TestVote", 3) == nil)
+VoteManager.Cast("TestVote", "a", "no")
+VoteManager.Cast("TestVote", "a", "yes")
+VoteManager.Cast("TestVote", "b", "no")
+check("changed vote moves the count", VoteManager.Get("TestVote").counts.yes == 1 and VoteManager.Get("TestVote").counts.no == 1)
+check("unknown option refused", select(2, VoteManager.Cast("TestVote", "c", "maybe")) == "option")
+VoteManager_OnLobbyTimer(); VoteManager_OnLobbyTimer(); VoteManager_OnLobbyTimer()
+check("vote ends after its duration", VoteManager.Get("TestVote") == nil and testVoteResult and testVoteResult.passed and testVoteResult.winner == "yes")
+
+-- Time vote
+local roundLength
+RoomService.SetRoundLength = function(t) roundLength = t end
+RoomService.GetPlayerCount = function() return 6 end
+ModuleManager.SetEnabled("TimeVote", true)
+EventManager.Invoke("RacingApi_OnLevelLoaded")
+local tvState = global.modules.TimeVote
+check("time vote opens at 90s", tvState.startAt == 90)
+RoomService_OnLobbyTimer(91)
+check("time vote not open early", VoteManager.Get("TimeVote") == nil)
+RoomService_OnLobbyTimer(90)
+check("time vote opens", VoteManager.Get("TimeVote") ~= nil)
+CommandManager.Execute("!vr2", "p1", "u", "!vr2", {})
+CommandManager.Execute("!vr2", "p2", "u", "!vr2", {})
+CommandManager.Execute("!vr", "p3", "u", "!vr", {})
+CommandManager.Execute("!vr3", "p4", "u", "!vr3", {})
+CommandManager.Execute("!vr1", "p4", "u", "!vr1", {})
+local tv = VoteManager.Get("TimeVote")
+check("time vote counts, one vote each", tv.counts.long == 2 and tv.counts.reset == 2 and tv.counts.short == 0 and tvState.minReachedSent)
+for t = 89, 2, -1 do RoomService_OnLobbyTimer(t) end
+check("tie resets the round time", VoteManager.Get("TimeVote") == nil and roundLength == Lobby_RoundLength() and tvState.done)
+RoomService_OnLobbyTimer(roundLength)
+RoomService_OnLobbyTimer(80)
+check("one time vote per round", VoteManager.Get("TimeVote") == nil)
+EventManager.Invoke("RacingApi_OnLevelLoaded")
+RoomService_OnLobbyTimer(90)
+RoomService_OnLobbyTimer(200)
+check("raised round time cancels the vote", VoteManager.Get("TimeVote") == nil)
+ModuleManager.SetEnabled("TimeVote", false)
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

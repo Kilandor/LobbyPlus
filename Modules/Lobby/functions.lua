@@ -24,8 +24,8 @@ function Lobby_ApplyVoteskip()
 end
 
 ----------------------------------------
--- Sets the round length, dynamic from the AT or static
-function Lobby_ApplyRoundLength()
+-- Round length for the current level, dynamic from the AT or static
+function Lobby_RoundLength()
 	local roundLength
 	if lobbyConfig.dynamicTime then
 		roundLength = math.ceil(global.level.current.TimeAuthor * lobbyConfig.multi)
@@ -37,7 +37,12 @@ function Lobby_ApplyRoundLength()
 	else
 		roundLength = lobbyConfig.staticTime
 	end
-	RoomService.SetRoundLength(roundLength)
+	return roundLength
+end
+
+-- Sets the round length for the current level
+function Lobby_ApplyRoundLength()
+	RoomService.SetRoundLength(Lobby_RoundLength())
 end
 
 ----------------------------------------
