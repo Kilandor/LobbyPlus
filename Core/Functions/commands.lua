@@ -8,6 +8,9 @@ end
 -- or they belong to a module that is disabled
 function commandEnabled(cmd)
 	local command = CommandManager.Get(cmd)
+	if command and command.locked then
+		return true
+	end
 	if command and not ModuleManager.IsEnabled(command.module) then
 		return false
 	end
@@ -21,6 +24,10 @@ end
 
 -- Enable or Disables a command
 function commandToggle(cmd, status)
+	local locked = CommandManager.Get(cmd)
+	if locked and locked.locked then
+		return false
+	end
 	local current
 	for _, group in pairs(config.commands) do
 		if group[cmd] ~= nil then current = group[cmd] end

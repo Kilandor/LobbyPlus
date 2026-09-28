@@ -218,6 +218,7 @@ check("add my SteamID appends", config.adminList[#config.adminList] == "999" and
 local count = #config.adminList
 SOAP_OnEvent("lobbyplus.config", "p|Core|adminList", "Clicked", nil)
 check("add my SteamID skips duplicates", #config.adminList == count)
+check("!config can't be disabled", commandToggle("!config", false) == false and commandEnabled("!config"))
 
 -- Storage: settings saved on tick, presets round trip
 SettingsManager.Set("Core", "hostName", "Saved")

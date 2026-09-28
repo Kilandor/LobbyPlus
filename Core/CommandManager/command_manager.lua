@@ -26,7 +26,9 @@ function CommandManager.Register(names, handler, options)
 		handler = handler,
 		admin = options.admin == true,
 		help = options.help,
-		module = options.module
+		module = options.module,
+		-- Always on, can't be disabled or listed in the Commands tab
+		locked = options.locked == true
 	}
 
 	for _, name in ipairs(names) do

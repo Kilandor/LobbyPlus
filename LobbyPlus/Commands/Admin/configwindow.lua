@@ -12,5 +12,7 @@ end
 
 CommandManager.Register("!config", Command_config, {
 	admin = true,
+	-- Without it the window could never be opened again
+	locked = true,
 	help = "Opens the LobbyPlus config window, host only."
 })

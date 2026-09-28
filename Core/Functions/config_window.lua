@@ -290,7 +290,7 @@ local function commandsTab()
 		table.insert(children, { type = "separator", id = "sep|cmd|" .. tostring(admin), label = admin and "Admin" or "Public" })
 		for _, cmd in ipairs(CommandManager.Order) do
 			local command = CommandManager.Get(cmd)
-			if command.admin == admin then
+			if command.admin == admin and not command.locked then
 				local enabled = true
 				for _, group in pairs(config.commands) do
 					if group[cmd] == false then enabled = false end

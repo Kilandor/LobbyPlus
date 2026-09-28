@@ -60,7 +60,6 @@ config.commands = {
 		["!version"] = true, -- Shows version of script
 	},
 	admin = {
-		["!config"] = true, -- Opens the config window
 		["!setlobby"] = true, -- Sets the lobby name and show track setting
 		["!setvs"] = true, -- Sets the VoteSkip settings
 		["!setcommand"] = true, -- Sets commands to be enable/disabled
