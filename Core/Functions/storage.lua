@@ -4,7 +4,12 @@
 Storage = {
 	settingsFile = "lobbyplus_settings",
 	presetsFile = "lobbyplus_presets",
-	version = 1
+	version = 1,
+	-- Preset the running config came from, nil for none
+	-- modified is set once anything changes after loading or saving it
+	preset = nil,
+	-- Changes made while importing don't mark the preset modified
+	importing = false
 }
 
 EventManager.Register("RoomService_OnLobbyTimer", "Storage_OnLobbyTimer")
@@ -47,6 +52,7 @@ function Settings_Import(data, silent)
 	if type(data) ~= "table" then
 		return 1
 	end
+	Storage.importing = true
 	for group, values in pairs(data.settings or {}) do
 		local entry = SettingsManager.Groups[group]
 		for key, value in pairs(values) do
@@ -76,6 +82,7 @@ function Settings_Import(data, silent)
 			skipped = skipped + 1
 		end
 	end
+	Storage.importing = false
 	return skipped
 end
 
@@ -97,7 +104,9 @@ function Settings_Save()
 		return false
 	end
 	Storage.dirty = false
-	return RoomService.SaveData(Storage.settingsFile, Settings_Export())
+	local data = Settings_Export()
+	data.preset = Storage.preset
+	return RoomService.SaveData(Storage.settingsFile, data)
 end
 
 -- Loads saved settings over the defaults in the config files
@@ -110,6 +119,9 @@ function Settings_Load()
 		return false
 	end
 	local skipped = Settings_Import(data, true)
+	if type(data.preset) == "table" and type(data.preset.name) == "string" then
+		Storage.preset = { name = data.preset.name, modified = data.preset.modified == true }
+	end
 	if skipped > 0 then
 		Zua.LogWarning("Settings: skipped " .. skipped .. " unknown or invalid entries")
 	end
@@ -120,6 +132,32 @@ end
 -- Changes are saved on the next lobby timer tick, so typing saves once
 function Settings_MarkDirty()
 	Storage.dirty = true
+	if Storage.preset and not Storage.importing and not Storage.preset.modified then
+		Storage.preset.modified = true
+		Presets_OnCurrentChanged()
+	end
+end
+
+-- "name", "name (modified)" or "none"
+function Presets_CurrentLabel()
+	local preset = Storage.preset
+	if not preset then
+		return "none"
+	end
+	return preset.name .. (preset.modified and " (modified)" or "")
+end
+
+-- Sets the current preset and saves it with the settings
+function Presets_SetCurrent(name)
+	Storage.preset = name and { name = name, modified = false } or nil
+	Storage.dirty = true
+	Presets_OnCurrentChanged()
+end
+
+function Presets_OnCurrentChanged()
+	if ConfigWindow_UpdatePresetLabel then
+		ConfigWindow_UpdatePresetLabel()
+	end
 end
 
 function Storage_OnLobbyTimer()
@@ -161,7 +199,11 @@ function Presets_Save(name)
 	end
 	local presets = Presets_All()
 	presets[name] = Settings_Export()
-	return RoomService.SaveData(Storage.presetsFile, presets)
+	if not RoomService.SaveData(Storage.presetsFile, presets) then
+		return false
+	end
+	Presets_SetCurrent(name)
+	return true
 end
 
 -- Returns true and the skipped count, or false if the preset doesn't exist
@@ -171,7 +213,7 @@ function Presets_Load(name)
 		return false
 	end
 	local skipped = Settings_Import(data, false)
-	Settings_MarkDirty()
+	Presets_SetCurrent(name)
 	return true, skipped
 end
 
@@ -181,5 +223,8 @@ function Presets_Delete(name)
 		return false
 	end
 	presets[name] = nil
+	if Storage.preset and Storage.preset.name == name then
+		Presets_SetCurrent(nil)
+	end
 	return RoomService.SaveData(Storage.presetsFile, presets)
 end

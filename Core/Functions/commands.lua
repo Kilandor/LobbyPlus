@@ -21,7 +21,11 @@ end
 
 -- Enable or Disables a command
 function commandToggle(cmd, status)
-	if Settings_MarkDirty then
+	local current
+	for _, group in pairs(config.commands) do
+		if group[cmd] ~= nil then current = group[cmd] end
+	end
+	if current ~= status and Settings_MarkDirty then
 		Settings_MarkDirty()
 	end
 	for groupName, group in pairs(config.commands) do

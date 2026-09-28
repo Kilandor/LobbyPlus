@@ -213,6 +213,8 @@ local function presetsSection()
 		table.insert(children, spacing("P|none", 8))
 		return children
 	end
+	table.insert(children, row("P|current", "Current preset", { type = "text", id = "P|current", value = Presets_CurrentLabel() }, "Shows (modified) once anything changes after loading or saving it"))
+	table.insert(children, spacing("P|current"))
 	local save = row("P|name", "Save as", { type = "textedit", id = "P|name", value = ConfigWindow.presetName, hint = "Preset name", width = 480 }, "Saves every setting, module and command toggle. An existing name is replaced")
 	addButton(save, { type = "button", id = "P|save", label = "Save" })
 	table.insert(children, save)
@@ -515,6 +517,11 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			applySetting(a, b, value)
 		end
 	end
+end
+
+-- Refreshes the current preset text in the open window
+function ConfigWindow_UpdatePresetLabel()
+	setControl("P|current", Presets_CurrentLabel())
 end
 
 -- Applies text edits collected since the last tick

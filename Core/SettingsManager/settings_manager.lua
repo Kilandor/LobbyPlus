@@ -85,6 +85,22 @@ function SettingsManager.Validate(setting, value)
 	return value
 end
 
+-- Compares two values, lists item by item
+function SettingsManager.Same(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	if #a ~= #b then
+		return false
+	end
+	for i = 1, #a do
+		if a[i] ~= b[i] then
+			return false
+		end
+	end
+	return true
+end
+
 -- Sets a setting after validating it, then calls its onChange (skipped when silent)
 -- Returns true, or false and an error message
 function SettingsManager.Set(group, key, value, silent)
@@ -101,8 +117,9 @@ function SettingsManager.Set(group, key, value, silent)
 	if not parent then
 		return false, "Invalid path " .. key
 	end
+	local changed = not SettingsManager.Same(parent[last], checked)
 	parent[last] = checked
-	if Settings_MarkDirty then
+	if changed and Settings_MarkDirty then
 		Settings_MarkDirty()
 	end
 	if setting.onChange and not silent then
