@@ -22,14 +22,7 @@ msgConfig.welcome = {
 	-- Color to highlight username in the message
 	userColor = "#d4c5ef",
 	messages = {
-		"Welcome, %1!",
-		"Hello, %1, glad you're here!",
-		"Hi %1, welcome to the lobby!",
-		"Welcome aboard, %1!",
-		"Good to see you, %1!",
-		"Hey %1, have fun racing!",
-		"Welcome, %1! Good luck out there!",
-		"Hi %1! Enjoy the tracks!"
+		"Welcome, %1"
 	}
 }
 
@@ -39,11 +32,7 @@ msgConfig.roundEnd = {
 	enabled = false,
 	color = "#f0a8a8",
 	messages = {
-		"Round over!",
-		"Time's up!",
-		"That's the round!",
-		"Round finished!",
-		"The round has ended."
+		"Time’s Up!"
 	}
 }
 
@@ -57,11 +46,7 @@ msgConfig.roundEndWarning = {
 	-- Use AT time for end warning instead of flat timer
 	useAT = true,
 	messages = {
-		"Round ending soon!",
-		"Not much time left!",
-		"Final stretch, finish up!",
-		"Time is almost up!",
-		"Last chance to set a time!"
+		"Times almost up!"
 	}
 }
 
@@ -74,11 +59,7 @@ msgConfig.reset = {
 	-- this allows people ot see the message and have time to reset
 	extraTime = 10,
 	messages = {
-		"Last chance to reset!",
-		"Final chance to reset for a better time.",
-		"Reset now if you want another run.",
-		"This is your last chance to reset.",
-		"Last call for a reset!"
+		"Last chance to Reset!"
 	}
 }
 
@@ -90,13 +71,9 @@ msgConfig.reminder = {
 	-- How many rounds between reminder messages
 	every = 4,
 	-- Overrides the normal hostname, set to nil to use the normal one
-	hostname = "<color=#00bfff>Reminder</color>",
+	hostname = "<color=#009eff>H</color><color=#29bdfd>2</color><color=#51dbfb>0</color>",
 	messages = {
-		"Remember to drink some water.",
-		"Take a moment to stretch.",
-		"Stay hydrated!",
-		"Don't forget to take a short break.",
-		"Quick reminder: grab some water."
+		"Don't forget to hydrate"
 	}
 }
 
@@ -111,11 +88,9 @@ msgConfig.streamReminder = {
 	color = "#FF6A00",
 	-- How many rounds between stream reminder messages
 	every = 2,
-	hostname = "<color=#FFA500>S</color><color=#FF9B1C>t</color><color=#FF902F>r</color><color=#FF853F>e</color><color=#FF793F>a</color><color=#FF6A00>m</color>",
+	hostname = "<color=#ffb300>S</color><color=#fea608>t</color><color=#fc9810>r</color><color=#fb8b19>e</color><color=#f97d21>a</color><color=#f87029>m</color>",
 	messages = {
-		"Catch the stream at your-link-here",
-		"Watch live at your-link-here",
-		"The stream is live at your-link-here"
+		"Live at <color=#9146FF>twitch.tv/kilandor</color>"
 	}
 }
 

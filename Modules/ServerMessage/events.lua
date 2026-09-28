@@ -6,7 +6,7 @@ function ServerMessage_OnLobbyTimer(time)
 		return
 	end
 	local tipChanged = false
-	if smConfig.showTips and time % smConfig.tipDuration == 0 and smConfig.message:find("{tip}", 1, true) then
+	if smConfig.showTips and #smConfig.tips > 0 and time % smConfig.tipDuration == 0 and smConfig.message:find("{tip}", 1, true) then
 		smState.tipIndex = (smState.tipIndex % #smConfig.tips) + 1
 		tipChanged = true
 	end

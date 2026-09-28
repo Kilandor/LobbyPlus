@@ -152,7 +152,7 @@ walk(win.controls)
 check("window controls have unique ids", dupes == 0 and missing == 0)
 check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 5 and win.controls[1].tabs[2].label == "Commands")
 check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit" and ids["r|s|Core|hostName"].type == "horizontal")
-check("list setting joined by lines", ids["s|Lobby|names"].value == "Stream Engaged!")
+check("list setting joined by lines", ids["s|Lobby|names"].value:find("^Cozy Kart Cruise\nChillax Racers\n") ~= nil)
 
 SOAP_OnEvent("lobbyplus.config", "m|Leaderboard", "ValueChanged", false)
 check("module checkbox disables module", not ModuleManager.IsEnabled("Leaderboard"))
@@ -233,6 +233,14 @@ check("update clears modified", Presets_CurrentLabel() == "TestOne")
 SOAP_OnEvent("lobbyplus.config", "P|delete|TestOne", "Clicked", nil)
 check("preset deleted", storage.lobbyplus_presets.TestOne == nil)
 check("deleting current preset shows none", Presets_CurrentLabel() == "none")
+
+-- Load defaults puts back the shipped values after two presses
+SettingsManager.Set("Core", "hostName", "Custom")
+SOAP_OnEvent("lobbyplus.config", "P|defaults", "Clicked", nil)
+check("defaults needs a second press", config.hostName == "Custom")
+SOAP_OnEvent("lobbyplus.config", "P|defaults", "Clicked", nil)
+check("defaults restores shipped value", config.hostName:find("L</color>", 1, true) ~= nil and Presets_CurrentLabel() == "none")
+SettingsManager.Set("Core", "hostName", "Updated")
 
 check("unload runs", (pcall(OnUnload)))
 check("unload removes config window", soapWindows["lobbyplus.config"] == nil)

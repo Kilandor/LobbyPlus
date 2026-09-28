@@ -27,6 +27,14 @@ function Settings_Export()
 		local values = {}
 		for _, setting in ipairs(SettingsManager.Groups[group].list) do
 			local value = SettingsManager.Get(group, setting.key)
+			-- Copy lists so the snapshot doesn't change with the config
+			if type(value) == "table" then
+				local copy = {}
+				for i, item in ipairs(value) do
+					copy[i] = item
+				end
+				value = copy
+			end
 			if value ~= nil then
 				values[setting.key] = value
 			end
@@ -111,6 +119,8 @@ end
 
 -- Loads saved settings over the defaults in the config files
 function Settings_Load()
+	-- The config file values, kept for Load defaults
+	Storage.defaults = Settings_Export()
 	if not Storage_Available() then
 		return false
 	end
@@ -203,6 +213,16 @@ function Presets_Save(name)
 		return false
 	end
 	Presets_SetCurrent(name)
+	return true
+end
+
+-- Puts back the values the script ships with, clears the current preset
+function Settings_LoadDefaults()
+	if not Storage.defaults then
+		return false
+	end
+	Settings_Import(Storage.defaults, false)
+	Presets_SetCurrent(nil)
 	return true
 end
 

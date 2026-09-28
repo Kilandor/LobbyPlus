@@ -32,7 +32,7 @@ global = {
 
 -- This is the Name/Title of the Bot
 --config.hostName = "<color=#87CEEB>B</color><color=#7EC8E3>y</color><color=#75C2DB>t</color><color=#6CBBD3>e</color><color=#63B5CB>B</color><color=#5AAFC3>o</color><color=#51A9BB>t</color>"
-config.hostName = "<color=#ff69b4>B</color><color=#e970b2>y</color><color=#d278ad>t</color><color=#bf8199>e</color><color=#b37893>_</color><color=#a87e8d>B</color><color=#9f7487>0</color><color=#956a81>t</color>"
+config.hostName = "<color=#69f8ff>L</color><color=#66f8ec>o</color><color=#63f9d9>b</color><color=#60f9c5>b</color><color=#5dfab2>y</color><color=#5afa9f>P</color><color=#57fa8b>l</color><color=#54fb78>u</color><color=#51fb65>s</color>"
 
 -- Your steamid to allow using the admin commands
 -- these allow for changing the script without reloading

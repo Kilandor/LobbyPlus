@@ -219,6 +219,9 @@ local function presetsSection()
 	addButton(save, { type = "button", id = "P|save", label = "Save" })
 	table.insert(children, save)
 	table.insert(children, spacing("P|name"))
+	local defaults = row("P|defaults", "", { type = "button", id = "P|defaults", label = "Load defaults" }, "Puts back the settings the script ships with, press twice to confirm")
+	table.insert(children, defaults)
+	table.insert(children, spacing("P|defaults", 8))
 	local names = Presets_Names()
 	if #names == 0 then
 		table.insert(children, { type = "text", id = "P|empty", value = "No presets saved yet" })
@@ -459,6 +462,19 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 				ConfigWindow.reopen = true
 			else
 				sendLocalMessage("Preset not found: " .. b, "red")
+			end
+		elseif a == "defaults" then
+			-- Same two press confirm as Update
+			local confirm = ConfigWindow.confirmUpdate
+			if confirm and confirm.name == "|defaults" and math.abs(confirm.time - global.time) <= 10 then
+				ConfigWindow.confirmUpdate = nil
+				ConfigWindow.pending = {}
+				Settings_LoadDefaults()
+				sendLocalMessage("Default settings loaded", "green")
+				ConfigWindow.reopen = true
+			else
+				ConfigWindow.confirmUpdate = { name = "|defaults", time = global.time }
+				sendLocalMessage("Press Load defaults again to replace the current settings", "yellow")
 			end
 		elseif a == "update" then
 			-- First press arms it, a second press on the same preset within 10s saves

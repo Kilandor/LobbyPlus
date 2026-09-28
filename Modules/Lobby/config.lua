@@ -32,10 +32,21 @@ except for the very last item in the list
 ]]--
 
 -- List of lobby names, one is picked at random on load
-lobbyConfig.names = { "Stream Engaged!" }
+lobbyConfig.names = {
+	"Cozy Kart Cruise",
+	"Chillax Racers",
+	"Smooth Glide Squad",
+	"Laid-Back Laps",
+	"Cruisin’ & Snoozin’",
+	"Breezy Speedsters",
+	"Relax & Roll",
+	"Mellow Motion",
+	"Zen Drift Club",
+	"Easy Breezy Racing"
+}
 -- Sets the name to use when you unload the script, like before you leave
 -- Set value to empty "" or nil to leave disable
-lobbyConfig.unloadName = "Cozy Kart Cruise"
+lobbyConfig.unloadName = ""
 -- Adds the track name to the lobby name
 lobbyConfig.showTrack = true
 
