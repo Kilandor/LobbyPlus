@@ -8,8 +8,9 @@ ConfigWindow = {
 	pending = {},
 	-- Color picked in the color tag helpers
 	tagHex = "#ffffff",
-	-- Tabs that get a color tag helper below Enabled
-	tagHelperGroups = { Messages = true, ServerMessage = true, TimeVote = true },
+	-- Tabs that get a color tag helper, true puts it below Enabled
+	-- a setting key puts it right before that setting's section
+	tagHelperGroups = { Messages = true, ServerMessage = true, TimeVote = "votingMessage" },
 	-- Core tab gradient helper
 	gradient = { from = "#69f8ff", to = "#51fb65", text = "LobbyPlus" },
 	-- Name typed in the presets section
@@ -251,13 +252,17 @@ local function settingsTab(group, tabLabel, moduleName)
 	if group == "Core" then
 		addAll(children, presetsSection())
 	end
-	if ConfigWindow.tagHelperGroups[group] then
+	local tagHelperAt = ConfigWindow.tagHelperGroups[group]
+	if tagHelperAt == true then
 		addAll(children, tagHelper(group))
 	end
 	local entry = SettingsManager.Groups[group]
 	if entry then
 		local sectionCount = 0
 		for i, setting in ipairs(entry.list) do
+			if setting.key == tagHelperAt then
+				addAll(children, tagHelper(group))
+			end
 			-- Settings before the first section still get a separator under the module header
 			if setting.section or (i == 1 and (moduleName or group == "Core")) then
 				sectionCount = sectionCount + 1
