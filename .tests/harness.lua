@@ -279,6 +279,7 @@ local roundLength
 RoomService.SetRoundLength = function(t) roundLength = t end
 RoomService.GetPlayerCount = function() return 6 end
 ModuleManager.SetEnabled("TimeVote", true)
+check("time vote set up when enabled mid round", global.modules.TimeVote.startAt == 90)
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 local tvState = global.modules.TimeVote
 check("time vote opens at 90s", tvState.startAt == 90)

@@ -2,6 +2,8 @@ local tvConfig, tvState = ModuleManager.Register("TimeVote", {
 	label = "Time Vote",
 	description = "Near the end of a round players vote for more time or to reset the round time",
 	enabled = false,
+	-- Turned on mid round (or script loaded mid round), work out this round's start
+	onEnable = function() TimeVote_Setup() end,
 	onDisable = function() TimeVote_Stop() end
 })
 

@@ -3,8 +3,7 @@ local tvState = global.modules.TimeVote
 
 function TimeVote_OnLevelLoaded()
 	TimeVote_Stop()
-	tvState.done = false
-	tvState.startAt = TimeVote_StartAt()
+	TimeVote_Setup()
 end
 
 function TimeVote_OnLobbyTimer(time)

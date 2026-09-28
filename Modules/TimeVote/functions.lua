@@ -109,6 +109,15 @@ function TimeVote_Start(time)
 	return true
 end
 
+-- Resets for a new round, the start is -1 until a level is known
+function TimeVote_Setup()
+	tvState.done = false
+	tvState.startAt = -1
+	if global.level and global.level.current then
+		tvState.startAt = TimeVote_StartAt()
+	end
+end
+
 -- Cancels the vote and removes the result (level loaded, module disabled)
 function TimeVote_Stop()
 	VoteManager.Cancel("TimeVote")
