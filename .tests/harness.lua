@@ -218,7 +218,7 @@ check("add my SteamID appends", config.adminList[#config.adminList] == "999" and
 local count = #config.adminList
 SOAP_OnEvent("lobbyplus.config", "p|Core|adminList", "Clicked", nil)
 check("add my SteamID skips duplicates", #config.adminList == count)
-check("!config can't be disabled", commandToggle("!config", false) == false and commandEnabled("!config"))
+check("!config can't be disabled", commandToggle("!config", false) == false and commandEnabled("!testrepeat"))
 
 -- Storage: settings saved on tick, presets round trip
 SettingsManager.Set("Core", "hostName", "Saved")
@@ -303,6 +303,17 @@ RoomService_OnLobbyTimer(90)
 RoomService_OnLobbyTimer(200)
 check("raised round time cancels the vote", VoteManager.Get("TimeVote") == nil)
 ModuleManager.SetEnabled("TimeVote", false)
+
+-- Repeated chat message works again after the next tick
+local opened = 0
+CommandManager.Register("!testrepeat", function() opened = opened + 1 end, { admin = false })
+ChatApi_OnChatMessageReceived("1", "u", "!testrepeat")
+ChatApi_OnChatMessageReceived("1", "u", "!testrepeat")
+check("duplicate chat in the same tick ignored", opened == 1)
+EventManager.Invoke("RacingApi_OnLevelLoaded")
+RoomService_OnLobbyTimer(300)
+ChatApi_OnChatMessageReceived("1", "u", "!testrepeat")
+check("repeat allowed after the timer goes up", opened == 2)
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

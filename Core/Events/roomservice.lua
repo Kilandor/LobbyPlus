@@ -9,5 +9,7 @@ end
 function RoomService_OnLobbyTimer(time)
 	--Simply stores the round time so it can be used anywhere (set before Invoke so listeners see the current time)
 	global.time = time
+	-- Repeated chat messages are allowed again from the next tick
+	global.lastReceived = {}
 	EventManager.Invoke("RoomService_OnLobbyTimer", time)
 end

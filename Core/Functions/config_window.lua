@@ -9,7 +9,7 @@ ConfigWindow = {
 	-- Color picked in the color tag helpers
 	tagHex = "#ffffff",
 	-- Tabs that get a color tag helper below Enabled
-	tagHelperGroups = { Messages = true, ServerMessage = true },
+	tagHelperGroups = { Messages = true, ServerMessage = true, TimeVote = true },
 	-- Core tab gradient helper
 	gradient = { from = "#69f8ff", to = "#51fb65", text = "LobbyPlus" },
 	-- Name typed in the presets section

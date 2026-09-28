@@ -2,15 +2,15 @@
 -- Called when a player sends a message
 function ChatApi_OnChatMessageReceived(playerId, username, message)
 	-- Sometimes this is triggered multiple times, this prevents processing it multiple times
-	-- Lobby timer counts down, so a repeat is ignored while still in the same second
+	-- A repeat is ignored until the next lobby timer tick
+	-- (comparing timer values blocked repeats forever once the timer went up on a new level)
 	local last = global.lastReceived
-	if last.message == message and last.playerId == playerId and global.time > last.time then
+	if last.message == message and last.playerId == playerId then
 		return
 	end
 	global.lastReceived = {
 		message = message,
-		playerId = playerId,
-		time = global.time - 1 --gives messages a 1 second cooldown
+		playerId = playerId
 	}
 
 	EventManager.Invoke("ChatApi_OnChatMessageReceived", playerId, username, message)
@@ -55,6 +55,7 @@ end
 ----------------------------------------
 -- The timer has run out or the level is skipped.
 function RacingApi_OnRoundEnded()
+	global.lastReceived = {}
 	EventManager.Invoke("RacingApi_OnRoundEnded")
 end
 
@@ -65,6 +66,7 @@ function RacingApi_OnLevelLoaded()
 	RoomService.ClearLogger()
 	
 	updateLevelInfo()
+	global.lastReceived = {}
 	
 	EventManager.Invoke("RacingApi_OnLevelLoaded")
 end
