@@ -11,7 +11,7 @@ ConfigWindow = {
 	-- Tabs that get a color tag helper below Enabled
 	tagHelperGroups = { Messages = true, ServerMessage = true },
 	-- Core tab gradient helper
-	gradient = { from = "#ff69b4", to = "#956a81", text = "Byte_B0t" },
+	gradient = { from = "#69f8ff", to = "#51fb65", text = "LobbyPlus" },
 	-- Name typed in the presets section
 	presetName = "",
 	-- Rebuild the window on the next tick, it can't be replaced from inside its own event
