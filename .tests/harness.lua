@@ -222,13 +222,18 @@ local presetRow = false
 local function findId(t) if type(t) ~= "table" then return end if t.id == "P|load|TestOne" then presetRow = true end for _, v in pairs(t) do findId(v) end end
 findId(soapWindows["lobbyplus.config"])
 check("window rebuilt with preset row", presetRow and soapOpen["lobbyplus.config"])
+SettingsManager.Set("Core", "hostName", "Updated")
+SOAP_OnEvent("lobbyplus.config", "P|update|TestOne", "Clicked", nil)
+check("update needs a second press", storage.lobbyplus_presets.TestOne.settings.Core.hostName == "Saved")
+SOAP_OnEvent("lobbyplus.config", "P|update|TestOne", "Clicked", nil)
+check("second press updates preset", storage.lobbyplus_presets.TestOne.settings.Core.hostName == "Updated")
 SOAP_OnEvent("lobbyplus.config", "P|delete|TestOne", "Clicked", nil)
 check("preset deleted", storage.lobbyplus_presets.TestOne == nil)
 
 check("unload runs", (pcall(OnUnload)))
 check("unload removes config window", soapWindows["lobbyplus.config"] == nil)
 check("reload works (no duplicate window)", (pcall(OnLoad)))
-check("reload restores saved settings", config.hostName == "Saved")
+check("reload restores saved settings", config.hostName == "Updated")
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

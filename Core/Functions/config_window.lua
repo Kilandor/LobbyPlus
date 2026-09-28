@@ -41,6 +41,13 @@ local function row(id, text, control, tooltip)
 	return { type = "horizontal", id = "r|" .. id, children = { label(id, text, tooltip), control } }
 end
 
+-- Adds a button to a row with a gap before it
+local BUTTON_GAP = 8
+local function addButton(r, button)
+	table.insert(r.children, spacing(button.id, BUTTON_GAP))
+	table.insert(r.children, button)
+end
+
 -- "#rrggbb" or "#rrggbbaa" -> { r, g, b, a } in 0..1
 -- 0..1 because SOAP treats any value above 1 as 0..255, which a dark color would not trip
 function hexToColor(hex)
@@ -183,7 +190,7 @@ local function gradientHelper()
 		return r
 	end
 	local apply = row("g|apply", "", { type = "button", id = "g|apply", label = "Use as host name" })
-	table.insert(apply.children, { type = "button", id = "g|preview", label = "Preview" })
+	addButton(apply, { type = "button", id = "g|preview", label = "Preview" })
 	return {
 		{ type = "separator", id = "sep|gradient", label = "Gradient helper" },
 		colorRow("from", "Start color"),
@@ -207,7 +214,7 @@ local function presetsSection()
 		return children
 	end
 	local save = row("P|name", "Save as", { type = "textedit", id = "P|name", value = ConfigWindow.presetName, hint = "Preset name", width = 480 }, "Saves every setting, module and command toggle. An existing name is replaced")
-	table.insert(save.children, { type = "button", id = "P|save", label = "Save" })
+	addButton(save, { type = "button", id = "P|save", label = "Save" })
 	table.insert(children, save)
 	table.insert(children, spacing("P|name"))
 	local names = Presets_Names()
@@ -216,7 +223,8 @@ local function presetsSection()
 	end
 	for _, name in ipairs(names) do
 		local r = row("P|" .. name, name, { type = "button", id = "P|load|" .. name, label = "Load" })
-		table.insert(r.children, { type = "button", id = "P|delete|" .. name, label = "Delete" })
+		addButton(r, { type = "button", id = "P|update|" .. name, label = "Update", tooltip = "Overwrite with the current settings, press twice to confirm" })
+		addButton(r, { type = "button", id = "P|delete|" .. name, label = "Delete" })
 		table.insert(children, r)
 		table.insert(children, spacing("P|" .. name))
 	end
@@ -246,7 +254,7 @@ local function settingsTab(group, tabLabel, moduleName)
 		local sectionCount = 0
 		for i, setting in ipairs(entry.list) do
 			-- Settings before the first section still get a separator under the module header
-			if setting.section or (i == 1 and moduleName) then
+			if setting.section or (i == 1 and (moduleName or group == "Core")) then
 				sectionCount = sectionCount + 1
 				table.insert(children, { type = "separator", id = "sep|" .. group .. "|" .. sectionCount, label = setting.section or "Settings" })
 			end
@@ -449,6 +457,22 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 				ConfigWindow.reopen = true
 			else
 				sendLocalMessage("Preset not found: " .. b, "red")
+			end
+		elseif a == "update" then
+			-- First press arms it, a second press on the same preset within 10s saves
+			-- global.time is the lobby timer, it counts down
+			local confirm = ConfigWindow.confirmUpdate
+			if confirm and confirm.name == b and math.abs(confirm.time - global.time) <= 10 then
+				ConfigWindow.confirmUpdate = nil
+				ConfigWindow_FlushPending()
+				if Presets_Save(b) then
+					sendLocalMessage("Preset updated: " .. b, "green")
+				else
+					sendLocalMessage("Preset could not be updated", "red")
+				end
+			else
+				ConfigWindow.confirmUpdate = { name = b, time = global.time }
+				sendLocalMessage("Press Update again to overwrite preset '" .. b .. "' with the current settings", "yellow")
 			end
 		elseif a == "delete" then
 			if Presets_Delete(b) then
