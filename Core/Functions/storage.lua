@@ -79,6 +79,18 @@ function Settings_Import(data, silent)
 	return skipped
 end
 
+-- LoadData result as a table, anything else (missing file, userdata) is nil
+function Storage_Load(name)
+	local data = RoomService.LoadData(name)
+	if type(data) ~= "table" then
+		if data ~= nil then
+			Zua.LogWarning("Storage: LoadData('" .. name .. "') returned " .. type(data) .. ", expected a table")
+		end
+		return nil
+	end
+	return data
+end
+
 ----------------------------------------
 function Settings_Save()
 	if not Storage_Available() then
@@ -93,7 +105,7 @@ function Settings_Load()
 	if not Storage_Available() then
 		return false
 	end
-	local data = RoomService.LoadData(Storage.settingsFile)
+	local data = Storage_Load(Storage.settingsFile)
 	if not data then
 		return false
 	end
@@ -123,7 +135,7 @@ function Presets_All()
 	if not Storage_Available() then
 		return {}
 	end
-	return RoomService.LoadData(Storage.presetsFile) or {}
+	return Storage_Load(Storage.presetsFile) or {}
 end
 
 -- Preset names sorted for display
