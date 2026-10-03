@@ -35,14 +35,25 @@ tvConfig.votingMessage = "<align=left><size=2em><b><#FFD700>Need more time?</col
 -- Shown in the server message when the vote ends
 -- {vote_result} one of the texts below, plus the voting message placeholders
 tvConfig.resultMessage = "<align=left><size=2em><b>{vote_result}</b></size><br><size=1.2em>Votes (<#90EE90>{votes_short}</color>/<#90EE90>{votes_long}</color>/<#90EE90>{votes_reset}</color>) - Total <#ffae42>{votes_total}</color>/<#ffae42>{votes_needed}</color></size></align>"
--- Result texts, also sent to chat
+-- Result texts, shown in the result message
+-- each Chat setting also sends that result to chat
 -- {winner} the winning option
+tvConfig.passedChat = true
+tvConfig.failedChat = true
+tvConfig.noVotesChat = true
 tvConfig.passedText = "Winner: <#90EE90>{winner}</color>"
 tvConfig.failedText = "<#ff5252>Vote failed, {votes_needed} votes needed</color>"
 tvConfig.noVotesText = "<#cccccc>No votes, ending the round</color>"
--- Chat messages
+-- Chat messages, each can be turned off
+tvConfig.startChatEnabled = true
+tvConfig.minReachedChatEnabled = true
 tvConfig.startChat = "<b><#FFD700>Need more time? Vote with !vr1, !vr2 or !vr3</color></b>"
 tvConfig.minReachedChat = "<b><#90EE90>Enough votes!</color></b> The round time changes when the vote closes."
+-- Private messages to the player voting
+tvConfig.thanksChatEnabled = true
+tvConfig.thanksChat = "Thanks for your vote!"
+tvConfig.notOpenChat = "The time vote is not open."
+tvConfig.alreadyVotedChat = "You have already voted."
 
 -- Time Vote module state
 -- Seconds left when the vote opens this round, -1 until a level loads
@@ -72,9 +83,18 @@ SettingsManager.Register("TimeVote", tvConfig, {
 		{ "{vote_result}", "Passed, failed or no votes text" },
 		{ "{votes_short} {votes_long} {votes_reset} {votes_total} {votes_needed}", "Same as the voting message" }
 	} },
-	{ key = "passedText", section = "Result texts", type = "text", label = "Passed", placeholders = { { "{winner}", "The winning option" } } },
+	{ key = "passedChat", section = "Result: passed", type = "bool", label = "Send to chat" },
+	{ key = "passedText", type = "text", label = "Passed", placeholders = { { "{winner}", "The winning option" } } },
+	{ key = "failedChat", section = "Result: failed", type = "bool", label = "Send to chat" },
 	{ key = "failedText", type = "text", label = "Failed", placeholders = { { "{votes_needed}", "Votes needed" } } },
+	{ key = "noVotesChat", section = "Result: no votes", type = "bool", label = "Send to chat" },
 	{ key = "noVotesText", type = "text", label = "No votes" },
-	{ key = "startChat", section = "Chat", type = "text", label = "Vote started chat" },
-	{ key = "minReachedChat", type = "text", label = "Enough votes chat" }
+	{ key = "startChatEnabled", section = "Chat: vote started", type = "bool", label = "Enabled" },
+	{ key = "startChat", type = "text", label = "Message" },
+	{ key = "minReachedChatEnabled", section = "Chat: enough votes", type = "bool", label = "Enabled" },
+	{ key = "minReachedChat", type = "text", label = "Message" },
+	{ key = "thanksChatEnabled", section = "Private: voted", type = "bool", label = "Enabled" },
+	{ key = "thanksChat", type = "text", label = "Thanks for voting" },
+	{ key = "notOpenChat", section = "Private: errors", type = "text", label = "Vote not open" },
+	{ key = "alreadyVotedChat", type = "text", label = "Already voted" }
 })

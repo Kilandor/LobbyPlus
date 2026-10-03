@@ -62,15 +62,17 @@ VoteManager.Register("TimeVote", {
 		ServerMessage_SetOverride(tvConfig.votingMessage, TimeVote_Params(vote), tvConfig.appendMessage)
 		if not tvState.minReachedSent and VoteManager.Total(vote) >= VoteManager.Needed(vote) then
 			tvState.minReachedSent = true
-			sendChatMessage(tvConfig.minReachedChat)
+			if tvConfig.minReachedChatEnabled then
+				sendChatMessage(tvConfig.minReachedChat)
+			end
 		end
 	end,
 	onEnd = function(vote, result)
 		tvState.done = true
 		local params = TimeVote_Params(vote)
-		local text
+		local text, toChat
 		if result.total == 0 then
-			text = tvConfig.noVotesText
+			text, toChat = tvConfig.noVotesText, tvConfig.noVotesChat
 		elseif result.passed then
 			local time = TimeVote_OptionTime(result.winner)
 			RoomService.SetRoundLength(time)
@@ -78,12 +80,14 @@ VoteManager.Register("TimeVote", {
 			if result.winner == "reset" then
 				label = "Reset " .. label
 			end
-			text = formatByKey(tvConfig.passedText, { winner = label })
+			text, toChat = formatByKey(tvConfig.passedText, { winner = label }), tvConfig.passedChat
 		else
-			text = formatByKey(tvConfig.failedText, params)
+			text, toChat = formatByKey(tvConfig.failedText, params), tvConfig.failedChat
 		end
 		params.vote_result = text
-		sendChatMessage(text)
+		if toChat then
+			sendChatMessage(text)
+		end
 		tvState.resultTicks = tvConfig.resultDuration
 		if tvState.resultTicks > 0 then
 			ServerMessage_SetOverride(tvConfig.resultMessage, params, tvConfig.appendMessage)
@@ -104,7 +108,9 @@ function TimeVote_Start(time)
 	end
 	tvState.minReachedSent = false
 	tvState.resultTicks = 0
-	sendChatMessage(tvConfig.startChat)
+	if tvConfig.startChatEnabled then
+		sendChatMessage(tvConfig.startChat)
+	end
 	VoteManager.Start("TimeVote", duration)
 	return true
 end

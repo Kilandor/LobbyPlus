@@ -2,12 +2,15 @@ local voteOptions = { ["!vr1"] = "short", ["!vr2"] = "long", ["!vr3"] = "reset",
 
 function Command_vr(playerId, username, message, parsed_args, cmd)
 	local ok, reason = VoteManager.Cast("TimeVote", playerId, voteOptions[cmd])
+	local tvConfig = config.modules.TimeVote
 	if ok then
-		sendPrivateMessage(playerId, "Thanks for your vote!")
+		if tvConfig.thanksChatEnabled then
+			sendPrivateMessage(playerId, tvConfig.thanksChat)
+		end
 	elseif reason == "none" then
-		sendPrivateMessage(playerId, "The time vote is not open.")
+		sendPrivateMessage(playerId, tvConfig.notOpenChat)
 	else
-		sendPrivateMessage(playerId, "You have already voted.")
+		sendPrivateMessage(playerId, tvConfig.alreadyVotedChat)
 	end
 end
 
