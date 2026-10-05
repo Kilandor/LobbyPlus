@@ -317,6 +317,16 @@ RoomService_OnLobbyTimer(300)
 ChatApi_OnChatMessageReceived("1", "u", "!testrepeat")
 check("repeat allowed after the timer goes up", opened == 2)
 
+-- Lobby name comes from the saved names list, not the shipped one
+local lobbyName
+RoomService.SetLobbyName = function(n) lobbyName = n end
+OnUnload()
+storage.lobbyplus_settings.settings.Lobby.names = { "Saved Name" }
+storage.lobbyplus_settings.settings.Lobby.showTrack = false
+global.modules.Lobby.currentName = nil
+OnLoad()
+check("lobby name picked from saved names", lobbyName == "Saved Name")
+
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")
 check("whitespace message does not error", ok)

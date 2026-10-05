@@ -2,6 +2,16 @@ local lobbyConfig = config.modules.Lobby
 local lobbyState = global.modules.Lobby
 
 ----------------------------------------
+-- Random name from the names list
+function Lobby_PickName()
+	local names = lobbyConfig.names
+	if #names == 0 then
+		return "LobbyPlus"
+	end
+	return names[RoomService.GenerateRandomNumber(1, #names)]
+end
+
+----------------------------------------
 -- Sets the lobby name, optionally followed by the current track
 function Lobby_SetName(lobbyName, showTrack)
 	lobbyState.currentName = lobbyName
@@ -49,6 +59,9 @@ end
 -- Applies all lobby settings (script load / module enabled)
 -- Round length is applied from the next level on, like before
 function Lobby_Apply()
+	if not lobbyState.currentName then
+		lobbyState.currentName = Lobby_PickName()
+	end
 	Lobby_SetName(lobbyState.currentName, lobbyConfig.showTrack)
 	RoomService.SetPointsDistribution(lobbyConfig.pointsDistribution, lobbyConfig.pointsBaseline, lobbyConfig.dnfPoints)
 	Lobby_ApplyVoteskip()

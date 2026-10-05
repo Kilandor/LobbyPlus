@@ -81,7 +81,8 @@ lobbyConfig.maxTime = 480
 
 -- Lobby module state
 -- Name currently in use (changed with !setlobby)
-lobbyState.currentName = lobbyConfig.names[RoomService.GenerateRandomNumber(1, #lobbyConfig.names)]
+-- Picked when the module applies, after saved settings have loaded
+lobbyState.currentName = nil
 
 local function ifEnabled(fn)
 	return function()
@@ -92,10 +93,17 @@ local applyPoints = ifEnabled(function()
 	RoomService.SetPointsDistribution(lobbyConfig.pointsDistribution, lobbyConfig.pointsBaseline, lobbyConfig.dnfPoints)
 end)
 local applyName = ifEnabled(function() Lobby_SetName(lobbyState.currentName, lobbyConfig.showTrack) end)
+-- New list: keep the current name if it is still in it, otherwise pick again
+local applyNames = ifEnabled(function()
+	for _, name in ipairs(lobbyConfig.names) do
+		if name == lobbyState.currentName then return end
+	end
+	Lobby_SetName(Lobby_PickName(), lobbyConfig.showTrack)
+end)
 local applyVoteskip = ifEnabled(function() Lobby_ApplyVoteskip() end)
 
 SettingsManager.Register("Lobby", lobbyConfig, {
-	{ key = "names", section = "Name", type = "list", label = "Lobby names", help = "One is picked at random on load" },
+	{ key = "names", section = "Name", type = "list", label = "Lobby names", help = "One is picked at random on load", onChange = applyNames },
 	{ key = "showTrack", type = "bool", label = "Show track in name", onChange = applyName },
 	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
 	{ key = "voteSkip", section = "Voteskip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
