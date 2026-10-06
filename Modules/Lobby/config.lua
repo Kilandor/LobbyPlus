@@ -7,30 +7,6 @@ local lobbyConfig, lobbyState = ModuleManager.Register("Lobby", {
 
 EventManager.Register("RacingApi_OnLevelLoaded", "Lobby_OnLevelLoaded", "Lobby")
 
---[[ Message array formatting
-
-Example Just one static message
-    lobbyConfig.names = { "Streaming!" }
-
-Example Multiple Messages
-    lobbyConfig.names = {
-        "Cozy Kart Cruise",
-        "Chillax Racers",
-        "Smooth Glide Squad",
-        "Laid-Back Laps",
-        "Cruisin’ & Snoozin’",
-        "Breezy Speedsters",
-        "Relax & Roll",
-        "Mellow Motion",
-        "Zen Drift Club",
-        "Easy Breezy Racing"
-    }
-
-Each new message ends with a comma at the end
-except for the very last item in the list
-
-]]--
-
 -- List of lobby names, one is picked at random on load
 lobbyConfig.names = {
 	"Cozy Kart Cruise",
@@ -44,8 +20,7 @@ lobbyConfig.names = {
 	"Zen Drift Club",
 	"Easy Breezy Racing"
 }
--- Sets the name to use when you unload the script, like before you leave
--- Set value to empty "" or nil to leave disable
+-- Name set when the script unloads, empty leaves it
 lobbyConfig.unloadName = ""
 -- Adds the track name to the lobby name
 lobbyConfig.showTrack = true

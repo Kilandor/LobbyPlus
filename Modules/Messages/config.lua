@@ -10,7 +10,7 @@ EventManager.Register("RacingApi_OnLevelLoaded", "Messages_OnLevelLoaded", "Mess
 
 -- Each message has
 --   enabled  turn this message on/off
---   color    Color Hex Format Including #
+--   color    hex color, e.g. #f0a8a8
 --   messages list, one is picked at random
 
 ----------------------------------------
@@ -70,7 +70,7 @@ msgConfig.reminder = {
 	color = "#00bfff",
 	-- How many rounds between reminder messages
 	every = 4,
-	-- Overrides the normal hostname, set to nil to use the normal one
+	-- Host name used for this message instead of the normal one
 	hostname = "<color=#009eff>H</color><color=#29bdfd>2</color><color=#51dbfb>0</color>",
 	messages = {
 		"Don't forget to hydrate"
@@ -79,10 +79,6 @@ msgConfig.reminder = {
 
 ----------------------------------------
 -- Stream reminder sent every few rounds
--- Hostname examples
--- Twitch <color=#9146FF>T</color><color=#8A44F3>w</color><color=#8343E7>i</color><color=#7C42DB>t</color><color=#7541CF>c</color><color=#6E40C3>h</color>
--- Youtube <color=#FF0000>Y</color><color=#F12911>o</color><color=#E35222>u</color><color=#D57B33>T</color><color=#C7A444>u</color><color=#C4302B>b</color><color=#C4302B>e</color>
--- Stream <color=#FFA500>S</color><color=#FF9B1C>t</color><color=#FF902F>r</color><color=#FF853F>e</color><color=#FF793F>a</color><color=#FF6A00>m</color>
 msgConfig.streamReminder = {
 	enabled = false,
 	color = "#FF6A00",

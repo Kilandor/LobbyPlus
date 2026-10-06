@@ -15,8 +15,6 @@ EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded", 
 -- {tip}
 -- {tip_timer}
 
---smConfig.message = "<color=#a8e0f0>Track: {playlist_index}/{playlist_length}</color>"
---smConfig.message = "<size=15em><color=red>Test Lobby may close at any time</color></size>"
 smConfig.message = "<align=left><size=125%><b>Welcome to the lobby!</b></size><br>\n<color=#d400b4>Author time</color>: {author_time}<br>"
 
 -- Updates the server message every second, only needed for {tip_timer}

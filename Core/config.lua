@@ -15,11 +15,8 @@ global = {
 		current = nil,
 		authorTime = 0
 	},
-	lastReceived = {
-		message = "",
-		playerId = "",
-		time = 0
-	},
+	-- Last chat message, repeats are ignored until the next timer tick
+	lastReceived = {},
 	-- Per-module runtime state, global.modules.<ModuleName>
 	modules = {}
 }
@@ -27,30 +24,19 @@ global = {
 
 
 ----------------------------------------
--- Configuration Section
--- Anything below this point that starts with config can be modified
+-- Defaults, changed in the config window (!config) and saved there
 
--- This is the Name/Title of the Bot
---config.hostName = "<color=#87CEEB>B</color><color=#7EC8E3>y</color><color=#75C2DB>t</color><color=#6CBBD3>e</color><color=#63B5CB>B</color><color=#5AAFC3>o</color><color=#51A9BB>t</color>"
+-- Name the bot uses in chat
 config.hostName = "<color=#69f8ff>L</color><color=#66f8ec>o</color><color=#63f9d9>b</color><color=#60f9c5>b</color><color=#5dfab2>y</color><color=#5afa9f>P</color><color=#57fa8b>l</color><color=#54fb78>u</color><color=#51fb65>s</color>"
 
--- Your steamid to allow using the admin commands
--- these allow for changing the script without reloading
--- Example Steamid 76561197993793009
--- You can use the following website and the steamID64 (Dec)
--- https://www.steamidfinder.com/
+-- SteamID64s allowed to use admin commands, the host always can
 config.adminList = {
 	"76561197993793009"
 }
 
 ----------------------------------------
--- Commands
--- Public commands can be used by any player
--- Admin commands can only be used by those matching a admin steamid
--- If you don't want to allow a command simply set it to false
--- Each command needs to be lowercase
---
--- Each command requires a comma after the true or false except for the very last item in the list
+-- Commands, enabled or not, toggled in the Commands tab
+-- Admin commands can only be used by admins
 config.commands = {
 	public = {
 		["!help"] = true, -- Displays list of available comamnds
