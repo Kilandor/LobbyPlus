@@ -60,7 +60,7 @@ check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
 check("Leaderboard registered", ModuleManager.Get("Leaderboard") ~= nil)
-check("all modules registered", #ModuleManager.Order == 6 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby"))
+check("all modules registered", #ModuleManager.Order == 7 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby") and ModuleManager.Get("Streamer"))
 check("config table shared", config.modules.Leaderboard.showMedals == true)
 check("enabled by default", ModuleManager.IsEnabled("Leaderboard") and config.modules.Leaderboard.enabled == true)
 check("unknown/core counts as enabled", ModuleManager.IsEnabled(nil) and ModuleManager.IsEnabled("Nope"))
@@ -125,7 +125,7 @@ CommandManager.Execute("!setserver", "1", "u", "!setserver true", { "true" })
 check("setserver re-enables module", ModuleManager.IsEnabled("ServerMessage"))
 
 -- Settings descriptions
-check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 7)
+check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 8)
 check("nested get", SettingsManager.Get("Messages", "welcome.enabled") == true)
 check("nested set", SettingsManager.Set("Messages", "reset.extraTime", "15") and config.modules.Messages.reset.extraTime == 15)
 check("range rejected", not SettingsManager.Set("Lobby", "voteSkipPercent", 150) and config.modules.Lobby.voteSkipPercent == 60)
@@ -150,7 +150,7 @@ local function walk(list)
 end
 walk(win.controls)
 check("window controls have unique ids", dupes == 0 and missing == 0)
-check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 6 and win.controls[1].tabs[2].label == "Commands")
+check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 7 and win.controls[1].tabs[2].label == "Commands")
 check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit" and ids["r|s|Core|hostName"].type == "horizontal")
 check("list setting joined by lines", ids["s|Lobby|names"].value:find("^Cozy Kart Cruise\nChillax Racers\n") ~= nil)
 
@@ -327,6 +327,39 @@ storage.lobbyplus_settings.settings.Lobby.showTrack = true
 global.modules.Lobby.currentName = nil
 OnLoad()
 check("lobby name picked from saved names", lobbyName == "Saved Name" and config.modules.Lobby.showTrack == nil)
+
+-- Streamer: placeholders, collabs in the server message, stream in the lobby name
+global.modules.ServerMessage.paused = false
+config.modules.ServerMessage.message = "Hi {stream}"
+config.modules.Streamer.primary = "twitch.tv/test"
+config.modules.Streamer.links = { "a.tv", "b.tv" }
+ServerMessage_Refresh()
+check("{stream} in server message", serverMsg:find("twitch.tv/test", 1, true) ~= nil and not serverMsg:find("Collab", 1, true))
+check("{links} joined", Streamer_Params().links == "a.tv | b.tv")
+CommandManager.Execute("!collab", "999", "u", "!collab add", { "add", "Pal", "twitch.tv/pal" })
+check("collab added to server message", serverMsg:find("Collab with:", 1, true) ~= nil and serverMsg:find("Pal</color> (twitch.tv/pal)", 1, true) ~= nil)
+CommandManager.Execute("!collab", "999", "u", "!collab add", { "add", "Buddy" })
+check("second collab without link", serverMsg:find("Pal</color> (twitch.tv/pal), <color=", 1, true) ~= nil and serverMsg:find("Buddy</color>", 1, true) ~= nil)
+CommandManager.Execute("!collab", "999", "u", "!collab remove", { "remove", "pal" })
+check("collab removed by name", #global.modules.Streamer.collabs == 1 and not serverMsg:find("Pal", 1, true))
+config.modules.ServerMessage.message = "Team: {collabs}"
+ServerMessage_Refresh()
+check("{collabs} placeholder skips the extra line", not serverMsg:find("Collab with:", 1, true) and serverMsg:find("Buddy", 1, true) ~= nil)
+check("chat messages fill {stream}", Messages_Pick({ messages = { "Live at {stream}" } }):find("twitch.tv/test", 1, true) ~= nil)
+SettingsManager.Set("Streamer", "appendToLobbyName", true)
+check("stream added to lobby name", lobbyName == "Saved Name | twitch.tv/test" and global.modules.Lobby.currentName == "Saved Name")
+CommandManager.Execute("!setlobby", "999", "u", "!setlobby", { "Other" })
+check("setlobby keeps the stream", lobbyName == "Other | twitch.tv/test")
+ModuleManager.SetEnabled("Streamer", false)
+check("disabled streamer clears name and placeholders", lobbyName == "Other" and Streamer_Params().stream == "" and not serverMsg:find("Buddy", 1, true))
+check("!collab blocked while disabled", not commandEnabled("!collab"))
+ModuleManager.SetEnabled("Streamer", true)
+check("re-enabled streamer restores name", lobbyName == "Other | twitch.tv/test")
+OnUnload()
+check("unload leaves the name without the stream", lobbyName == "Other")
+OnLoad()
+CommandManager.Execute("!collab", "999", "u", "!collab clear", { "clear" })
+check("collabs cleared", #global.modules.Streamer.collabs == 0 and not serverMsg:find("Buddy", 1, true))
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")

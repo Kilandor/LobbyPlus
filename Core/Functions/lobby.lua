@@ -5,7 +5,7 @@ function updateLevelInfo()
 end
 
 -- Fills the server message placeholders
--- Default placeholders: {playlist_index} {playlist_length} {author_time}
+-- Default placeholders: {playlist_index} {playlist_length} {author_time}, plus {stream} {links} {collabs}
 -- extraParams: optional table of more placeholders, e.g. { tip = "..." }
 function formatServerMessage(message, extraParams)
 	local parameters = {
@@ -13,6 +13,9 @@ function formatServerMessage(message, extraParams)
 		playlist_length = RoomService.GetPlaylistLength(),
 		author_time = RoomService.SecondsToTime(global.level.current and global.level.current.TimeAuthor or 0, 3)
 	}
+	if Streamer_Params then
+		parameters = mergeTables(parameters, Streamer_Params())
+	end
 	if extraParams then
 		parameters = mergeTables(parameters, extraParams)
 	end

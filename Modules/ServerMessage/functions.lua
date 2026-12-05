@@ -18,6 +18,10 @@ function ServerMessage_Refresh()
 		tip_timer = global.time % smConfig.tipDuration
 	}
 	local message = smConfig.message
+	local collabLine = Streamer_ServerMessageLine(message)
+	if collabLine then
+		message = message .. "<br>" .. collabLine
+	end
 	if override then
 		-- Added below the normal message, its placeholders win
 		for k, v in pairs(override.params or {}) do

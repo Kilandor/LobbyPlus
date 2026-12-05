@@ -86,7 +86,7 @@ msgConfig.streamReminder = {
 	every = 2,
 	hostname = "<color=#ffb300>S</color><color=#fea608>t</color><color=#fc9810>r</color><color=#fb8b19>e</color><color=#f97d21>a</color><color=#f87029>m</color>",
 	messages = {
-		"Live at <color=#9146FF>twitch.tv/kilandor</color>"
+		"Live at {stream}"
 	}
 }
 
@@ -125,12 +125,17 @@ describe("roundEndWarning", "End warning", {
 describe("reset", "Reset reminder", {
 	{ key = "extraTime", type = "int", label = "Extra time after AT (s)", min = 0 }
 })
+local streamPlaceholders = {
+	{ "{stream}", "Primary stream link (Streamer module)" },
+	{ "{links}", "Extra stream links (Streamer module)" },
+	{ "{collabs}", "Collab streamers (Streamer module)" }
+}
 describe("reminder", "Reminder", {
 	{ key = "every", type = "int", label = "Every X rounds", min = 1 },
 	{ key = "hostname", type = "text", label = "Host name" }
-})
+}, streamPlaceholders)
 describe("streamReminder", "Stream reminder", {
 	{ key = "every", type = "int", label = "Every X rounds", min = 1 },
 	{ key = "hostname", type = "text", label = "Host name" }
-})
+}, streamPlaceholders)
 SettingsManager.Register("Messages", msgConfig, settings)

@@ -14,6 +14,7 @@ EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded", 
 -- {author_time}
 -- {tip}
 -- {tip_timer}
+-- {stream} {links} {collabs} from the Streamer module
 
 smConfig.message = "<align=left><size=125%><b>Welcome to the lobby!</b></size><br>\n<color=#d400b4>Author time</color>: {author_time}<br>"
 
@@ -45,7 +46,10 @@ SettingsManager.Register("ServerMessage", smConfig, {
 		{ "{playlist_length}", "Number of levels in the playlist" },
 		{ "{author_time}", "Author time of the current level" },
 		{ "{tip}", "Current tip from the Tips list" },
-		{ "{tip_timer}", "Seconds the current tip has been shown" }
+		{ "{tip_timer}", "Seconds the current tip has been shown" },
+		{ "{stream}", "Primary stream link (Streamer module)" },
+		{ "{links}", "Extra stream links (Streamer module)" },
+		{ "{collabs}", "Collab streamers (Streamer module)" }
 	} },
 	{ key = "updateOnTimer", type = "bool", label = "Update every second", help = "Only needed for {tip_timer}" },
 	{ key = "showTips", section = "Tips", type = "bool", label = "Show tips", onChange = refresh },

@@ -12,10 +12,10 @@ function Lobby_PickName()
 end
 
 ----------------------------------------
--- Sets the lobby name
+-- Sets the lobby name, the Streamer module can add the stream link
 function Lobby_SetName(lobbyName)
 	lobbyState.currentName = lobbyName
-	RoomService.SetLobbyName(lobbyName)
+	RoomService.SetLobbyName(Streamer_LobbyName(lobbyName))
 end
 
 ----------------------------------------

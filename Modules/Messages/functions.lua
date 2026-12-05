@@ -1,7 +1,8 @@
 ----------------------------------------
--- Returns a random message from a message entry
+-- Returns a random message from a message entry, {stream} {links} {collabs} filled
 function Messages_Pick(entry)
-	return entry.messages[RoomService.GenerateRandomNumber(1, #entry.messages)]
+	local message = entry.messages[RoomService.GenerateRandomNumber(1, #entry.messages)]
+	return formatByKey(message, Streamer_Params())
 end
 
 ----------------------------------------
