@@ -7,10 +7,13 @@
 	and combines them into one output file inside the hidden '.build' folder.
 .PARAMETER OutputFile
 	The name of the final combined lua file inside '.build'. Defaults to 'LobbyPlus.lua'.
+.PARAMETER DeployDir
+	Folder the build is copied to after a successful build (Zeepkist BepInEx plugins). Empty skips the copy.
 #>
 
 param(
 	[string]$OutputFile = "LobbyPlus.lua",
+	[string]$DeployDir = "G:\SteamLibrary\steamapps\common\Zeepkist\BepInEx\plugins",
 	[switch]$NoExitPause = $false
 )
 
@@ -303,6 +306,16 @@ if ($ContentBuilder.Count -eq 0) {
 		Write-Host "Syntax check passed." -ForegroundColor Green
 	} else {
 		Write-Host "Syntax check skipped (luac not found; see .tools\lua52\luac52.exe)" -ForegroundColor DarkGray
+	}
+
+	# --- DEPLOY: copy the build into the game's plugins folder ---
+	if ($DeployDir -ne "") {
+		if (Test-Path $DeployDir) {
+			Copy-Item -Path $TargetOutputPath -Destination (Join-Path $DeployDir $OutputFile) -Force
+			Write-Host "Copied to: $(Join-Path $DeployDir $OutputFile)" -ForegroundColor Green
+		} else {
+			Write-Host "Deploy skipped, folder not found: $DeployDir" -ForegroundColor Yellow
+		}
 	}
 
 	Write-Host "========================================" -ForegroundColor Cyan
