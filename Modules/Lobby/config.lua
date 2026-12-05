@@ -22,8 +22,6 @@ lobbyConfig.names = {
 }
 -- Name set when the script unloads, empty leaves it
 lobbyConfig.unloadName = ""
--- Adds the track name to the lobby name
-lobbyConfig.showTrack = true
 
 -- Enables voteskip
 lobbyConfig.voteSkip = true
@@ -67,19 +65,17 @@ end
 local applyPoints = ifEnabled(function()
 	RoomService.SetPointsDistribution(lobbyConfig.pointsDistribution, lobbyConfig.pointsBaseline, lobbyConfig.dnfPoints)
 end)
-local applyName = ifEnabled(function() Lobby_SetName(lobbyState.currentName, lobbyConfig.showTrack) end)
 -- New list: keep the current name if it is still in it, otherwise pick again
 local applyNames = ifEnabled(function()
 	for _, name in ipairs(lobbyConfig.names) do
 		if name == lobbyState.currentName then return end
 	end
-	Lobby_SetName(Lobby_PickName(), lobbyConfig.showTrack)
+	Lobby_SetName(Lobby_PickName())
 end)
 local applyVoteskip = ifEnabled(function() Lobby_ApplyVoteskip() end)
 
 SettingsManager.Register("Lobby", lobbyConfig, {
 	{ key = "names", section = "Name", type = "list", label = "Lobby names", help = "One is picked at random on load", onChange = applyNames },
-	{ key = "showTrack", type = "bool", label = "Show track in name", onChange = applyName },
 	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
 	{ key = "voteSkip", section = "Voteskip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
 	{ key = "voteSkipPercent", type = "int", label = "Voteskip percent", min = 1, max = 100, onChange = applyVoteskip },

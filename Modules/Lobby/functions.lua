@@ -12,16 +12,10 @@ function Lobby_PickName()
 end
 
 ----------------------------------------
--- Sets the lobby name, optionally followed by the current track
-function Lobby_SetName(lobbyName, showTrack)
+-- Sets the lobby name
+function Lobby_SetName(lobbyName)
 	lobbyState.currentName = lobbyName
-	lobbyConfig.showTrack = showTrack
-	
-	local newLobbyName = lobbyName
-	if showTrack then
-		newLobbyName = newLobbyName .. " - Track: " .. global.level.current.Name
-	end
-	RoomService.SetLobbyName(newLobbyName)
+	RoomService.SetLobbyName(lobbyName)
 end
 
 ----------------------------------------
@@ -62,7 +56,7 @@ function Lobby_Apply()
 	if not lobbyState.currentName then
 		lobbyState.currentName = Lobby_PickName()
 	end
-	Lobby_SetName(lobbyState.currentName, lobbyConfig.showTrack)
+	Lobby_SetName(lobbyState.currentName)
 	RoomService.SetPointsDistribution(lobbyConfig.pointsDistribution, lobbyConfig.pointsBaseline, lobbyConfig.dnfPoints)
 	Lobby_ApplyVoteskip()
 end

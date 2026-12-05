@@ -322,10 +322,11 @@ local lobbyName
 RoomService.SetLobbyName = function(n) lobbyName = n end
 OnUnload()
 storage.lobbyplus_settings.settings.Lobby.names = { "Saved Name" }
-storage.lobbyplus_settings.settings.Lobby.showTrack = false
+-- Removed setting left in old saves is skipped
+storage.lobbyplus_settings.settings.Lobby.showTrack = true
 global.modules.Lobby.currentName = nil
 OnLoad()
-check("lobby name picked from saved names", lobbyName == "Saved Name")
+check("lobby name picked from saved names", lobbyName == "Saved Name" and config.modules.Lobby.showTrack == nil)
 
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")
