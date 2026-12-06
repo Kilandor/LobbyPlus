@@ -127,8 +127,8 @@ describe("reset", "Reset reminder", {
 })
 local streamPlaceholders = {
 	{ "{stream}", "Primary stream link (Streamer module)" },
-	{ "{links}", "Extra stream links (Streamer module)" },
-	{ "{collabs}", "Collab streamers (Streamer module)" }
+	{ "{links}", "Extra stream links, after the separator (Streamer module)" },
+	{ "{collabs}", "Collab line, e.g. Collab with: A, B (Streamer module)" }
 }
 describe("reminder", "Reminder", {
 	{ key = "every", type = "int", label = "Every X rounds", min = 1 },

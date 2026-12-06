@@ -14,7 +14,7 @@ function Command_collab(playerId, username, message, parsed_args, cmd)
 		Streamer_ClearCollabs()
 		sendPrivateMessage(playerId, "Collabs cleared.")
 	elseif action == "list" then
-		local text = Streamer_CollabText()
+		local text = Streamer_CollabNames()
 		sendPrivateMessage(playerId, text ~= "" and ("Collabs: " .. text) or "No collabs.")
 	else
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))

@@ -48,8 +48,8 @@ SettingsManager.Register("ServerMessage", smConfig, {
 		{ "{tip}", "Current tip from the Tips list" },
 		{ "{tip_timer}", "Seconds the current tip has been shown" },
 		{ "{stream}", "Primary stream link (Streamer module)" },
-		{ "{links}", "Extra stream links (Streamer module)" },
-		{ "{collabs}", "Collab streamers (Streamer module)" }
+		{ "{links}", "Extra stream links, after the separator (Streamer module)" },
+		{ "{collabs}", "Collab line, e.g. Collab with: A, B (Streamer module)" }
 	} },
 	{ key = "updateOnTimer", type = "bool", label = "Update every second", help = "Only needed for {tip_timer}" },
 	{ key = "showTips", section = "Tips", type = "bool", label = "Show tips", onChange = refresh },

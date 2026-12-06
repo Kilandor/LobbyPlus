@@ -335,7 +335,9 @@ config.modules.Streamer.primary = "twitch.tv/test"
 config.modules.Streamer.links = { "a.tv", "b.tv" }
 ServerMessage_Refresh()
 check("{stream} in server message", serverMsg:find("twitch.tv/test", 1, true) ~= nil and not serverMsg:find("Collab", 1, true))
-check("{links} joined", Streamer_Params().links == "a.tv | b.tv")
+check("{links} joined after the primary", Streamer_Params().links == " | a.tv | b.tv")
+config.modules.Streamer.links = { "<color=#ff0000>a.tv</color>", "b.tv" }
+check("tagged link still gets the separator", formatServerMessage("{stream}{links}"):find("twitch.tv/test</color> | <color=#ff0000>a.tv</color> | b.tv", 1, true) ~= nil)
 CommandManager.Execute("!collab", "999", "u", "!collab add", { "add", "Pal", "twitch.tv/pal" })
 check("collab added to server message", serverMsg:find("Collab with:", 1, true) ~= nil and serverMsg:find("Pal</color> (twitch.tv/pal)", 1, true) ~= nil)
 CommandManager.Execute("!collab", "999", "u", "!collab add", { "add", "Buddy" })
@@ -344,7 +346,8 @@ CommandManager.Execute("!collab", "999", "u", "!collab remove", { "remove", "pal
 check("collab removed by name", #global.modules.Streamer.collabs == 1 and not serverMsg:find("Pal", 1, true))
 config.modules.ServerMessage.message = "Team: {collabs}"
 ServerMessage_Refresh()
-check("{collabs} placeholder skips the extra line", not serverMsg:find("Collab with:", 1, true) and serverMsg:find("Buddy", 1, true) ~= nil)
+check("{collabs} placeholder skips the extra line", select(2, serverMsg:gsub("Collab with:", "")) == 1 and serverMsg:find("Buddy", 1, true) ~= nil)
+check("chat {collabs} has the collab line", Messages_Pick({ messages = { "{collabs}" } }):find("^Collab with: <color=") ~= nil)
 check("chat messages fill {stream}", Messages_Pick({ messages = { "Live at {stream}" } }):find("twitch.tv/test", 1, true) ~= nil)
 SettingsManager.Set("Streamer", "appendToLobbyName", true)
 check("stream added to lobby name", lobbyName == "Saved Name | twitch.tv/test" and global.modules.Lobby.currentName == "Saved Name")

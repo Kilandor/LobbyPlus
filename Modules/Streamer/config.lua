@@ -13,8 +13,8 @@ local streamerConfig, streamerState = ModuleManager.Register("Streamer", {
 
 -- Placeholders, usable in the server message and chat messages
 -- {stream} primary stream link
--- {links} extra links
--- {collabs} current collab streamers
+-- {links} extra links, starts with the separator when there is a primary
+-- {collabs} collab line from collabFormat, empty without collabs
 
 -- Primary stream link, e.g. twitch.tv/name
 streamerConfig.primary = "twitch.tv/kilandor"
@@ -36,7 +36,7 @@ streamerConfig.lobbyNameFormat = "{name} | {stream}"
 -- Collab streamers, added with !collab, not saved
 -- Adds the collab line below the server message while there are collabs
 streamerConfig.showCollabsInServerMessage = true
--- Line added below the server message
+-- Collab line, used below the server message and for {collabs}
 streamerConfig.collabFormat = "Collab with: {collabs}"
 -- Color of collab names
 streamerConfig.collabColor = "#d4c5ef"
@@ -51,7 +51,7 @@ local apply = function() Streamer_Apply() end
 SettingsManager.Register("Streamer", streamerConfig, {
 	{ key = "primary", section = "Links", type = "text", label = "Primary stream", help = "Shown with {stream}, e.g. twitch.tv/name", onChange = apply },
 	{ key = "primaryColor", type = "color", label = "Primary color", onChange = apply },
-	{ key = "links", type = "list", label = "Extra links", help = "Shown with {links}", onChange = apply },
+	{ key = "links", type = "list", label = "Extra links", help = "Shown with {links}, use {stream}{links} for one list", onChange = apply },
 	{ key = "linkSeparator", type = "text", label = "Link separator", onChange = apply },
 	{ key = "appendToLobbyName", section = "Lobby name", type = "bool", label = "Add stream to lobby name", onChange = apply },
 	{ key = "lobbyNameFormat", type = "text", label = "Lobby name format", onChange = apply, placeholders = {
@@ -60,7 +60,7 @@ SettingsManager.Register("Streamer", streamerConfig, {
 	} },
 	{ key = "showCollabsInServerMessage", section = "Collabs", type = "bool", label = "Show collabs in server message", help = "Added below it while there are collabs, add them with !collab", onChange = apply },
 	{ key = "collabFormat", type = "text", label = "Collab line", onChange = apply, placeholders = {
-		{ "{collabs}", "Collab streamers, Name (link)" }
+		{ "{collabs}", "Collab streamers, Name (link), joined by commas" }
 	} },
 	{ key = "collabColor", type = "color", label = "Collab name color", onChange = apply }
 })

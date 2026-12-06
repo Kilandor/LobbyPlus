@@ -8,7 +8,7 @@ function Streamer_Active()
 end
 
 -- Collabs as "Name (link)", joined by ", "
-function Streamer_CollabText()
+function Streamer_CollabNames()
 	local parts = {}
 	for _, collab in ipairs(streamerState.collabs) do
 		local text = "<color=" .. streamerConfig.collabColor .. ">" .. collab.name .. "</color>"
@@ -20,19 +20,32 @@ function Streamer_CollabText()
 	return table.concat(parts, ", ")
 end
 
+-- Collab line from collabFormat, e.g. "Collab with: A, B", empty without collabs
+function Streamer_CollabText()
+	if #streamerState.collabs == 0 then
+		return ""
+	end
+	return formatByKey(streamerConfig.collabFormat, { collabs = Streamer_CollabNames() })
+end
+
 -- Placeholders for messages: {stream} {links} {collabs}
+-- {links} starts with the separator when there is a primary, so {stream}{links} reads as one list
 -- Empty while the module is off, so messages don't show the raw tags
 function Streamer_Params()
 	if not Streamer_Active() then
 		return { stream = "", links = "", collabs = "" }
 	end
 	local stream = streamerConfig.primary or ""
+	local links = table.concat(streamerConfig.links, streamerConfig.linkSeparator)
 	if stream ~= "" then
 		stream = "<color=" .. streamerConfig.primaryColor .. ">" .. stream .. "</color>"
+		if links ~= "" then
+			links = streamerConfig.linkSeparator .. links
+		end
 	end
 	return {
 		stream = stream,
-		links = table.concat(streamerConfig.links, streamerConfig.linkSeparator),
+		links = links,
 		collabs = Streamer_CollabText()
 	}
 end
@@ -46,7 +59,7 @@ function Streamer_ServerMessageLine(message)
 	if message and message:find("{collabs}", 1, true) then
 		return nil
 	end
-	return formatByKey(streamerConfig.collabFormat, { collabs = Streamer_CollabText() })
+	return Streamer_CollabText()
 end
 
 -- Lobby name with the primary link added, if turned on
