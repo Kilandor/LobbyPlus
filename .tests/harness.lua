@@ -27,7 +27,7 @@ SOAP = {
 	Open = function(id) soapOpen[id] = true end, Close = function() end, Toggle = function() end,
 	Set = function(win, id, v) soapSet[id] = v end
 }
-RoomService = stubApi("RoomService"); ChatApi = stubApi("ChatApi"); LevelApi = stubApi("LevelApi"); DedicatedLobby = stubApi("DedicatedLobby")
+RoomService = stubApi("RoomService"); ChatApi = stubApi("ChatApi"); LevelApi = stubApi("LevelApi")
 -- In-memory RoomService storage, copies like a JSON round trip would
 local storage = {}
 local function deepCopy(v)
@@ -60,7 +60,7 @@ check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
 check("Leaderboard registered", ModuleManager.Get("Leaderboard") ~= nil)
-check("all modules registered", #ModuleManager.Order == 7 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("DedicatedLobby") and ModuleManager.Get("Streamer"))
+check("all modules registered", #ModuleManager.Order == 6 and ModuleManager.Get("ServerMessage") and ModuleManager.Get("Lobby") and ModuleManager.Get("Messages") and ModuleManager.Get("Streamer"))
 check("config table shared", config.modules.Leaderboard.showMedals == true)
 check("enabled by default", ModuleManager.IsEnabled("Leaderboard") and config.modules.Leaderboard.enabled == true)
 check("unknown/core counts as enabled", ModuleManager.IsEnabled(nil) and ModuleManager.IsEnabled("Nope"))
@@ -103,19 +103,9 @@ check("disabled module command hidden from list", not listCommands("123"):find("
 -- Existing commands unaffected
 check("core command still enabled", commandEnabled("!coin"))
 
--- DedicatedLobby is off by default, its commands are blocked
-check("DedicatedLobby disabled by default", not ModuleManager.IsEnabled("DedicatedLobby") and not commandEnabled("!voteplaylist"))
-
--- Voting overrides the server message and restores it after
+-- Capture the server message for the checks below
 local serverMsg
 RoomService.SetServerMessage = function(m) serverMsg = m end
-ModuleManager.SetEnabled("DedicatedLobby", true)
-DedicatedLobby.GetPlaylistByIndex = function() return { name = "PL" } end
-CommandManager.Execute("!voteplaylist", "1", "u", "!voteplaylist 3", { "3" })
-check("vote shows in server message", serverMsg and serverMsg:find("PL", 1, true))
-global.modules.DedicatedLobby.voteEnds = 0
-RoomService_OnLobbyTimer(50)
-check("vote end restores server message", serverMsg and not serverMsg:find("PL", 1, true) and global.modules.DedicatedLobby.cooldown > 0)
 
 -- !setserver can turn the module back on
 config.adminList = { "1" }
@@ -125,7 +115,7 @@ CommandManager.Execute("!setserver", "1", "u", "!setserver true", { "true" })
 check("setserver re-enables module", ModuleManager.IsEnabled("ServerMessage"))
 
 -- Settings descriptions
-check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 8)
+check("settings groups registered", SettingsManager.Order[1] == "Core" and #SettingsManager.Order == 7)
 check("nested get", SettingsManager.Get("Messages", "welcome.enabled") == true)
 check("nested set", SettingsManager.Set("Messages", "reset.extraTime", "15") and config.modules.Messages.reset.extraTime == 15)
 check("range rejected", not SettingsManager.Set("Lobby", "voteSkipPercent", 150) and config.modules.Lobby.voteSkipPercent == 60)
@@ -150,7 +140,7 @@ local function walk(list)
 end
 walk(win.controls)
 check("window controls have unique ids", dupes == 0 and missing == 0)
-check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 7 and win.controls[1].tabs[2].label == "Commands")
+check("tabs: core, commands, modules", #win.controls[1].tabs == 2 + 6 and win.controls[1].tabs[2].label == "Commands")
 check("text setting uses textedit", ids["s|Core|hostName"].type == "textedit" and ids["r|s|Core|hostName"].type == "horizontal")
 check("list setting joined by lines", ids["s|Lobby|names"].value:find("^Cozy Kart Cruise\nChillax Racers\n") ~= nil)
 
