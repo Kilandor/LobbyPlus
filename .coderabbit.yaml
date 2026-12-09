@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  path_filters:
+    - "!.archive/**"
+  high_level_summary: true
+  poem: false
+  review_status: false
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  auto_review:
+    enabled: true
+    # Review a PR when it opens; later pushes wait for "@coderabbitai review".
+    auto_incremental_review: false
+    drafts: false
+    ignore_title_keywords:
+      - WIP
+  path_instructions:
+    - path: "**/*.lua"
+      instructions: >-
+        Zua (Lua) script for Zeepkist lobbies running on RoomService/ZeepSDK; focus
+        on correctness, nil handling, event/command flow and permission checks on
+        admin commands; skip style-only nitpicks.
+chat:
+  auto_reply: true
