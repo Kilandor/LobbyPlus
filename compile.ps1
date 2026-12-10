@@ -7,12 +7,15 @@
 	and combines them into one output file inside the hidden '.build' folder.
 .PARAMETER OutputFile
 	The name of the final combined lua file inside '.build'. Defaults to 'LobbyPlus.lua'.
+.PARAMETER Version
+	Version stamped into global.version in the build, e.g. 1.0.0. Empty keeps the one in Core\config.lua.
 .PARAMETER DeployDir
 	Folder the build is copied to after a successful build (Zeepkist BepInEx plugins). Empty skips the copy.
 #>
 
 param(
 	[string]$OutputFile = "LobbyPlus.lua",
+	[string]$Version = "",
 	[string]$DeployDir = "G:\SteamLibrary\steamapps\common\Zeepkist\BepInEx\plugins",
 	[switch]$NoExitPause = $false
 )
@@ -254,6 +257,20 @@ if ($ContentBuilder.Count -eq 0) {
     }
 } else {
 	Write-Host ""
+	if ($Version -ne "") {
+		# Replaces version = "..." in the global table of Core\config.lua
+		$stamped = $false
+		for ($i = 0; $i -lt $ContentBuilder.Count; $i++) {
+			$versionRegex = [regex]'(?m)^(\s*)version = "[^"]*",'
+			if ($versionRegex.IsMatch($ContentBuilder[$i])) {
+				$ContentBuilder[$i] = $versionRegex.Replace($ContentBuilder[$i], "`${1}version = `"$Version`",", 1)
+				$stamped = $true
+				break
+			}
+		}
+		if (-not $stamped) { throw "Version line not found in the build" }
+		Write-Host "Version: $Version" -ForegroundColor Cyan
+	}
 	Write-Host "Writing output to: $TargetOutputPath" -ForegroundColor Cyan
 	# UTF-8 without BOM; Set-Content on Windows PowerShell 5.1 writes ANSI and mangles non-ASCII text
 	[System.IO.File]::WriteAllText($TargetOutputPath, [string]::Join("`n", $ContentBuilder), (New-Object System.Text.UTF8Encoding $false))

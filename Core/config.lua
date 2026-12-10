@@ -8,7 +8,7 @@ config = {
 	modules = {}
 }
 global = {
-	version = "1.0",
+	version = "1.0.0",
 	time = 0,
 	-- Current level info, updated by Core before modules are notified
 	level = {
