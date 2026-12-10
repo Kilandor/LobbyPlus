@@ -20,6 +20,7 @@ function Command_settime(playerId, username, message, parsed_args, cmd)
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
 		return
 	end
+	Settings_MarkDirty()
 	sendPrivateMessage(playerId, "Round timer updated. (takes effect next round)")
 end
 

@@ -15,6 +15,7 @@ function Command_setreminder(playerId, username, message, parsed_args, cmd)
 		return
 	end
 	entry.enabled = toBoolean(parsed_args[2])
+	Settings_MarkDirty()
 	sendPrivateMessage(playerId, (parsed_args[1] == "normal" and "Normal" or "Stream") .. " reminders updated.")
 end
 

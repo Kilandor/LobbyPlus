@@ -8,6 +8,7 @@ function Command_setserver(playerId, username, message, parsed_args, cmd)
 	end
 	if parsed_args[2] then
 		smConfig.message = parsed_args[2]
+		Settings_MarkDirty()
 	end
 	if not ModuleManager.SetEnabled("ServerMessage", toBoolean(parsed_args[1])) then
 		return

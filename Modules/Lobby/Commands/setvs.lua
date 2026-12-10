@@ -9,6 +9,7 @@ function Command_setvs(playerId, username, message, parsed_args, cmd)
 	if parsed_args[2] and tonumber(parsed_args[2]) then
 		lobbyConfig.voteSkipPercent = tonumber(parsed_args[2])
 	end
+	Settings_MarkDirty()
 	Lobby_ApplyVoteskip()
 end
 
