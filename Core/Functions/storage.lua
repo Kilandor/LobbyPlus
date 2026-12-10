@@ -44,8 +44,15 @@ function Settings_Export()
 	for _, name in ipairs(ModuleManager.Order) do
 		data.modules[name] = ModuleManager.IsEnabled(name)
 	end
-	for _, group in pairs(config.commands) do
-		for cmd, enabled in pairs(group) do
+	-- Every registered command, not only the ones listed in config.commands
+	for _, cmd in ipairs(CommandManager.Order) do
+		if not CommandManager.Get(cmd).locked then
+			local enabled = true
+			for _, group in pairs(config.commands) do
+				if group[cmd] == false then
+					enabled = false
+				end
+			end
 			data.commands[cmd] = enabled
 		end
 	end
