@@ -198,7 +198,7 @@ check("!lpconfig opens window", (function() CommandManager.Execute("!lpconfig", 
 -- With the local SteamID known, only the host opens the window and is always admin
 RoomService.GetLocalSteamID = function() return "999" end
 soapOpen["lobbyplus.config"] = nil
-CommandManager.Execute("!lpconfig", "76561197993793009", "u", "!lpconfig", {})
+CommandManager.Execute("!lpconfig", "1", "u", "!lpconfig", {})
 check("!lpconfig refused for non-host admin", not soapOpen["lobbyplus.config"])
 CommandManager.Execute("!lpconfig", "999", "u", "!lpconfig", {})
 check("!lpconfig opens for host", soapOpen["lobbyplus.config"] == true)
@@ -357,6 +357,24 @@ check("collabs cleared", #global.modules.Streamer.collabs == 0 and not serverMsg
 -- Chat path: empty message and duplicate
 local ok = pcall(ChatApi_OnChatMessageReceived, "1", "u", "   ")
 check("whitespace message does not error", ok)
+
+-- Empty lists
+check("empty message list picks nothing", Messages_Pick({ messages = {} }) == nil)
+check("empty message list sends nothing", pcall(Messages_Send, { enabled = true, messages = {} }))
+config.modules.Lobby.names = {}
+CommandManager.Execute("!setlobby", "999", "u", "!setlobby random", { "random" })
+check("setlobby random with no names falls back", global.modules.Lobby.currentName == "LobbyPlus")
+
+-- Presets and defaults cover module commands
+check("export includes module commands", Settings_Export().commands["!collab"] == true and Settings_Export().commands["!lpconfig"] == nil)
+commandToggle("!collab", false)
+Settings_LoadDefaults()
+check("load defaults turns module commands back on", commandEnabled("!collab"))
+
+-- Chat commands mark settings for saving
+Storage.dirty = false
+CommandManager.Execute("!setvs", "999", "u", "!setvs true 50", { "true", "50" })
+check("!setvs marks settings changed", Storage.dirty == true)
 
 for _, l in ipairs(logs) do print("  log: " .. l) end
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
