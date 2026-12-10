@@ -1,5 +1,3 @@
-local lobbyConfig = config.modules.Lobby
-
 function Command_setlobby(playerId, username, message, parsed_args, cmd)
 	if #parsed_args < 1 then
 		sendPrivateMessage(playerId, "Invalid Arguments\n" .. getHelp(cmd, playerId))
@@ -7,7 +5,7 @@ function Command_setlobby(playerId, username, message, parsed_args, cmd)
 	end
 	local newLobbyName = parsed_args[1]
 	if newLobbyName == "random" then
-		newLobbyName = lobbyConfig.names[RoomService.GenerateRandomNumber(1, #lobbyConfig.names)]
+		newLobbyName = Lobby_PickName()
 	end
 	Lobby_SetName(newLobbyName)
 	sendPrivateMessage(playerId, "Lobby name updated.")

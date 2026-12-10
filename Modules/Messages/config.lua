@@ -99,6 +99,10 @@ local function preview(key)
 	return function()
 		local entry = msgConfig[key]
 		local message = Messages_Pick(entry)
+		if not message then
+			sendLocalMessage("No messages in the list", "red")
+			return
+		end
 		if entry.userColor then
 			message = formatByIndex(message, "<color=" .. entry.userColor .. "><b><i>Player</i></b></color>")
 		end

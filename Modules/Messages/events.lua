@@ -4,10 +4,11 @@ local msgState = global.modules.Messages
 --When a player joins the game, we send them a personalized private welcome message.
 function Messages_OnPlayerJoined(player)
 	local welcome = msgConfig.welcome
-	if welcome.enabled then
+	local message = welcome.enabled and Messages_Pick(welcome)
+	if message then
 		--local chatColor = RoomServiceUtils.ColorToHex(player.chatColor)
 		local username = "<color=" .. welcome.userColor .. "><b><i>" .. player.GetTaggedUsername() .. "</i></b></color>"
-		sendPrivateMessage(player.SteamID, formatByIndex(Messages_Pick(welcome), username), welcome.color)
+		sendPrivateMessage(player.SteamID, formatByIndex(message, username), welcome.color)
 	end
 end
 
