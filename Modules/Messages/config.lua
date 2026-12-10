@@ -135,7 +135,7 @@ local streamPlaceholders = {
 	{ "{collabs}", "Collab line, e.g. Collab with: A, B (Streamer module)" }
 }
 describe("reminder", "Reminder", {
-	{ key = "every", type = "int", label = "Every X rounds", min = 1 },
+	{ key = "every", type = "int", label = "Every X rounds", min = 3, help = "Sent on round 2, then every X rounds. The stream reminder is skipped on those rounds" },
 	{ key = "hostname", type = "text", label = "Host name" }
 }, streamPlaceholders)
 describe("streamReminder", "Stream reminder", {
