@@ -10,7 +10,7 @@ function Command_config(playerId, username, message, parsed_args, cmd)
 	end
 end
 
-CommandManager.Register("!config", Command_config, {
+CommandManager.Register("!lpconfig", Command_config, {
 	admin = true,
 	-- Without it the window could never be opened again
 	locked = true,
