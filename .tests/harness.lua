@@ -194,21 +194,21 @@ config.modules.ServerMessage.message = "Track {playlist_index}/{playlist_length}
 localMsg = nil
 SOAP_OnEvent("lobbyplus.config", "p|ServerMessage|message", "Clicked", nil)
 check("server message preview fills tags", localMsg ~= nil and not localMsg:find("{", 1, true))
-check("!config opens window", (function() CommandManager.Execute("!config", "1", "u", "!config", {}); return soapOpen["lobbyplus.config"] end)())
+check("!lpconfig opens window", (function() CommandManager.Execute("!lpconfig", "1", "u", "!lpconfig", {}); return soapOpen["lobbyplus.config"] end)())
 -- With the local SteamID known, only the host opens the window and is always admin
 RoomService.GetLocalSteamID = function() return "999" end
 soapOpen["lobbyplus.config"] = nil
-CommandManager.Execute("!config", "76561197993793009", "u", "!config", {})
-check("!config refused for non-host admin", not soapOpen["lobbyplus.config"])
-CommandManager.Execute("!config", "999", "u", "!config", {})
-check("!config opens for host", soapOpen["lobbyplus.config"] == true)
+CommandManager.Execute("!lpconfig", "76561197993793009", "u", "!lpconfig", {})
+check("!lpconfig refused for non-host admin", not soapOpen["lobbyplus.config"])
+CommandManager.Execute("!lpconfig", "999", "u", "!lpconfig", {})
+check("!lpconfig opens for host", soapOpen["lobbyplus.config"] == true)
 check("host is always admin", isAdmin("999"))
 SOAP_OnEvent("lobbyplus.config", "p|Core|adminList", "Clicked", nil)
 check("add my SteamID appends", config.adminList[#config.adminList] == "999" and soapSet["s|Core|adminList"]:find("999", 1, true) ~= nil)
 local count = #config.adminList
 SOAP_OnEvent("lobbyplus.config", "p|Core|adminList", "Clicked", nil)
 check("add my SteamID skips duplicates", #config.adminList == count)
-check("!config can't be disabled", commandToggle("!config", false) == false and commandEnabled("!testrepeat"))
+check("!lpconfig can't be disabled", commandToggle("!lpconfig", false) == false and commandEnabled("!testrepeat"))
 
 -- Storage: settings saved on tick, presets round trip
 SettingsManager.Set("Core", "hostName", "Saved")

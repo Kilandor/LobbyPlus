@@ -24,7 +24,7 @@ global = {
 
 
 ----------------------------------------
--- Defaults, changed in the config window (!config) and saved there
+-- Defaults, changed in the config window (!lpconfig) and saved there
 
 -- Name the bot uses in chat
 config.hostName = "<color=#69f8ff>L</color><color=#66f8ec>o</color><color=#63f9d9>b</color><color=#60f9c5>b</color><color=#5dfab2>y</color><color=#5afa9f>P</color><color=#57fa8b>l</color><color=#54fb78>u</color><color=#51fb65>s</color>"

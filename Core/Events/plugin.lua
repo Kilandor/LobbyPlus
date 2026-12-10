@@ -31,7 +31,7 @@ function OnLoad()
 	-- Apply settings of every enabled module (lobby name, voteskip, server message, ...)
 	ModuleManager.Startup()
 	
-	-- Create the config window (starts closed, opened with !config)
+	-- Create the config window (starts closed, opened with !lpconfig)
 	ConfigWindow_Load()
 	
 	-- Show a local message to indicate we loaded succesfully.
