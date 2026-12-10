@@ -449,6 +449,8 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 		if a == "name" then
 			ConfigWindow.presetName = value or ""
 		elseif a == "save" then
+			-- Apply typed edits first so the preset has them
+			ConfigWindow_FlushPending()
 			local name = Presets_CleanName(ConfigWindow.presetName)
 			if name == "" then
 				sendLocalMessage("Enter a preset name first", "red")
