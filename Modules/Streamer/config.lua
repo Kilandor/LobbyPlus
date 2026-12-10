@@ -17,7 +17,7 @@ local streamerConfig, streamerState = ModuleManager.Register("Streamer", {
 -- {collabs} collab line from collabFormat, empty without collabs
 
 -- Primary stream link, e.g. twitch.tv/name
-streamerConfig.primary = "twitch.tv/kilandor"
+streamerConfig.primary = ""
 -- Color of the primary link in messages
 streamerConfig.primaryColor = "#9146FF"
 -- Extra links, e.g. youtube.com/@name

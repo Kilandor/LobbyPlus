@@ -30,9 +30,7 @@ global = {
 config.hostName = "<color=#69f8ff>L</color><color=#66f8ec>o</color><color=#63f9d9>b</color><color=#60f9c5>b</color><color=#5dfab2>y</color><color=#5afa9f>P</color><color=#57fa8b>l</color><color=#54fb78>u</color><color=#51fb65>s</color>"
 
 -- SteamID64s allowed to use admin commands, the host always can
-config.adminList = {
-	"76561197993793009"
-}
+config.adminList = {}
 
 ----------------------------------------
 -- Commands, enabled or not, toggled in the Commands tab
