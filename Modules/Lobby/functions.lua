@@ -68,5 +68,8 @@ function Lobby_Reset()
 	RoomService.ResetPointsDistribution()
 	if lobbyConfig.unloadName and lobbyConfig.unloadName ~= "" then
 		RoomService.SetLobbyName(lobbyConfig.unloadName)
+	elseif lobbyState.currentName then
+		-- No unload name: keep the name, but without the stream link
+		RoomService.SetLobbyName(lobbyState.currentName)
 	end
 end

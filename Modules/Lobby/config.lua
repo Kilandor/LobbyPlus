@@ -76,7 +76,7 @@ local applyVoteskip = ifEnabled(function() Lobby_ApplyVoteskip() end)
 
 SettingsManager.Register("Lobby", lobbyConfig, {
 	{ key = "names", section = "Name", type = "list", label = "Lobby names", help = "One is picked at random on load", onChange = applyNames },
-	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads, empty to leave it" },
+	{ key = "unloadName", type = "text", label = "Unload name", help = "Lobby name set when the script unloads or the module is turned off, empty keeps the name without the stream link" },
 	{ key = "voteSkip", section = "Voteskip", type = "bool", label = "Voteskip", onChange = applyVoteskip },
 	{ key = "voteSkipPercent", type = "int", label = "Voteskip percent", min = 1, max = 100, onChange = applyVoteskip },
 	{ key = "pointsDistribution", section = "Championship", type = "list", itemType = "int", label = "Points distribution", help = "Points from first place down, numbers", onChange = applyPoints },
