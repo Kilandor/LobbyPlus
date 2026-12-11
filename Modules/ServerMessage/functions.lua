@@ -4,6 +4,10 @@ local smState = global.modules.ServerMessage
 ----------------------------------------
 -- Shows the current server message (or the override), removes it if the module is disabled
 function ServerMessage_Refresh()
+	-- Round end: the message can error if changed now, the next level load refreshes it
+	if smState.paused then
+		return
+	end
 	if not ModuleManager.IsEnabled("ServerMessage") then
 		RoomService.RemoveServerMessage()
 		return
