@@ -28,6 +28,9 @@ function OnLoad()
 	-- Saved settings replace the config file defaults
 	Settings_Load()
 	
+	-- An empty admin list gets the SteamID of the player running the script
+	Admins_FillEmpty()
+	
 	-- Apply settings of every enabled module (lobby name, voteskip, server message, ...)
 	ModuleManager.Startup()
 	
@@ -41,6 +44,10 @@ end
 ----------------------------------------
 --Called when we unload the script
 function OnUnload()
+	-- Apply text edits still waiting for the next tick, without rebuilding the window
+	ConfigWindow.reopen = false
+	ConfigWindow_FlushPending()
+	ConfigWindow.reopen = false
 	-- Catches changes made by commands that write config directly
 	Settings_Save()
 	
