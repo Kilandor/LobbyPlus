@@ -6,8 +6,10 @@ local smConfig, smState = ModuleManager.Register("ServerMessage", {
 })
 
 EventManager.Register("RoomService_OnLobbyTimer", "ServerMessage_OnLobbyTimer", "ServerMessage")
-EventManager.Register("RacingApi_OnRoundEnded", "ServerMessage_OnRoundEnded", "ServerMessage")
-EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded", "ServerMessage")
+-- Round end and level load track the pause even while the module is off,
+-- so turning it back on mid level doesn't leave tips frozen until the next level
+EventManager.Register("RacingApi_OnRoundEnded", "ServerMessage_OnRoundEnded")
+EventManager.Register("RacingApi_OnLevelLoaded", "ServerMessage_OnLevelLoaded")
 
 -- {playlist_index} current playlist index
 -- {playlist_length} number of items in the playlist

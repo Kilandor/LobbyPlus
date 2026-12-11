@@ -21,5 +21,7 @@ end
 
 function ServerMessage_OnLevelLoaded()
 	smState.paused = false
-	ServerMessage_Refresh()
+	if ModuleManager.IsEnabled("ServerMessage") then
+		ServerMessage_Refresh()
+	end
 end
