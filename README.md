@@ -14,17 +14,9 @@ A Zeepkist lobby script for hosts. It runs your lobby for you: lobby names, roun
 - **Time Vote** (off by default): near the end of a round players vote for more time or to reset the round time.
 - **Config window**: every setting, module and command in one window, saved between sessions, with presets you can save and load.
 
-## Requirements
+## Running it
 
-- ZeepSDK (runs the script)
-- RoomService (lobby, leaderboard and saving settings)
-- SOAP (the config window)
-
-## Install
-
-1. Install the mods above.
-2. Put `LobbyPlus.lua` in `Zeepkist\BepInEx\plugins\`.
-3. Host a lobby and type `/zua load LobbyPlus` in chat.
+Host a lobby and type `/zua load LobbyPlus` in chat.
 
 Use `/zua reload LobbyPlus` after updating and `/zua unload LobbyPlus` to stop it.
 
