@@ -74,7 +74,7 @@ jobs:
 
       - name: Build LobbyPlus
         shell: pwsh
-        run: ./compile.ps1 -DeployDir "" -NoExitPause
+        run: ./compile.ps1 -DeployDir "" -Version "${{ steps.meta.outputs.version }}" -NoExitPause
 
       - name: Package
         id: pack
