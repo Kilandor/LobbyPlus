@@ -78,6 +78,7 @@ function SettingsManager.Validate(setting, value)
 			for i, item in ipairs(value) do
 				converted[i] = tonumber(item)
 				if not converted[i] then return nil, "'" .. tostring(item) .. "' is not a number" end
+				if setting.itemType == "int" then converted[i] = math.floor(converted[i] + 0.5) end
 			end
 			value = converted
 		end
