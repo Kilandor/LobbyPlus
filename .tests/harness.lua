@@ -376,6 +376,61 @@ Storage.dirty = false
 CommandManager.Execute("!setvs", "999", "u", "!setvs true 50", { "true", "50" })
 check("!setvs marks settings changed", Storage.dirty == true)
 
+-- A failed save stays dirty and is retried
+local realSave = RoomService.SaveData
+RoomService.SaveData = function() return false end
+Storage.dirty = true
+Storage_OnLobbyTimer()
+check("failed save stays dirty", Storage.dirty == true)
+RoomService.SaveData = realSave
+Storage_OnLobbyTimer()
+check("save retried on the next tick", Storage.dirty == false)
+
+-- Failed preset delete keeps the current preset
+Presets_Save("Keep")
+RoomService.SaveData = function() return false end
+check("failed delete reports failure", Presets_Delete("Keep") == false and Storage.preset and Storage.preset.name == "Keep")
+RoomService.SaveData = realSave
+check("delete clears the current preset", Presets_Delete("Keep") and Storage.preset == nil)
+
+-- Empty admin list gets the local SteamID
+config.adminList = {}
+Admins_FillEmpty()
+check("empty admin list filled with local SteamID", config.adminList[1] == "999")
+config.adminList = { "5" }
+Admins_FillEmpty()
+check("non-empty admin list left alone", #config.adminList == 1 and config.adminList[1] == "5")
+
+-- Unload applies pending text edits
+ConfigWindow.pending["s|Core|hostName"] = { group = "Core", key = "hostName", value = "Pending Host" }
+OnUnload()
+check("unload applies pending edits", config.hostName == "Pending Host" and storage.lobbyplus_settings.settings.Core.hostName == "Pending Host")
+OnLoad()
+
+-- Whole-number lists round decimals
+check("int list items rounded", SettingsManager.Set("Lobby", "pointsDistribution", { "10.5", "4" }) and config.modules.Lobby.pointsDistribution[1] == 11)
+
+-- Server message waits during round end
+serverMsg = nil
+RacingApi_OnRoundEnded()
+ServerMessage_Refresh()
+check("no server message update during round end", serverMsg == nil)
+RacingApi_OnLevelLoaded()
+check("server message refreshed on level load", serverMsg ~= nil)
+
+-- !reset forgets the player's leaderboard data, toggles redraw right away
+local lbState = global.modules.Leaderboard
+lbState.playerPositions["42"] = 1
+lbState.playerTimes["42"] = 20
+lbState.playerInfo["42"] = { chatColor = "#ffffff", fullName = "P" }
+local lastOverride
+RoomService.SetPlayerLeaderboardOverrides = function(id, t, n) lastOverride = { id = id, time = t, name = n } end
+SettingsManager.Set("Leaderboard", "showUsername", false)
+check("leaderboard toggle redraws rows", lastOverride and lastOverride.id == "42" and lastOverride.name == "")
+SettingsManager.Set("Leaderboard", "showUsername", true)
+CommandManager.Execute("!reset", "42", "u", "!reset", {})
+check("!reset forgets leaderboard data", lbState.playerPositions["42"] == nil and lbState.playerTimes["42"] == nil)
+
 for _, l in ipairs(logs) do print("  log: " .. l) end
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)
