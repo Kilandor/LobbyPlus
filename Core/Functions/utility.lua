@@ -16,6 +16,18 @@ function isHost(steamId)
 	return localId ~= nil and localId == tostring(steamId)
 end
 
+-- Adds the local SteamID when the admin list is empty, so someone can always use admin commands
+-- Needs a RoomService version with GetLocalSteamID
+function Admins_FillEmpty()
+	if #config.adminList > 0 then
+		return
+	end
+	local id = getLocalSteamID()
+	if id then
+		SettingsManager.Set("Core", "adminList", { id })
+	end
+end
+
 -- Checks if the player is an admin, the host always is
 function isAdmin(steamId)
 	if isHost(steamId) then
