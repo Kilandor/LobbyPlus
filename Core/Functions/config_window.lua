@@ -503,6 +503,8 @@ function ConfigWindow_OnEvent(windowId, controlId, eventType, value)
 			if Presets_Delete(b) then
 				sendLocalMessage("Preset deleted: " .. b, "green")
 				ConfigWindow.reopen = true
+			else
+				sendLocalMessage("Preset could not be deleted: " .. b, "red")
 			end
 		end
 	elseif kind == "p" then

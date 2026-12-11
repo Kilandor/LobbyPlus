@@ -118,10 +118,14 @@ function Settings_Save()
 	if not Storage_Available() then
 		return false
 	end
-	Storage.dirty = false
 	local data = Settings_Export()
 	data.preset = Storage.preset
-	return RoomService.SaveData(Storage.settingsFile, data)
+	local saved = RoomService.SaveData(Storage.settingsFile, data)
+	-- A failed save stays dirty and is tried again on the next tick
+	if saved then
+		Storage.dirty = false
+	end
+	return saved
 end
 
 -- Loads saved settings over the defaults in the config files
@@ -250,8 +254,11 @@ function Presets_Delete(name)
 		return false
 	end
 	presets[name] = nil
+	if not RoomService.SaveData(Storage.presetsFile, presets) then
+		return false
+	end
 	if Storage.preset and Storage.preset.name == name then
 		Presets_SetCurrent(nil)
 	end
-	return RoomService.SaveData(Storage.presetsFile, presets)
+	return true
 end
