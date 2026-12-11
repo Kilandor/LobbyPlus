@@ -67,18 +67,18 @@ check("unknown/core counts as enabled", ModuleManager.IsEnabled(nil) and ModuleM
 
 -- Event gating: wrap handlers to count calls
 local hits = { lb = 0, tips = 0 }
-local lbOrig, tipsOrig = Leaderboard_OnLevelLoaded, ServerMessage_OnLevelLoaded
+local lbOrig, tipsOrig = Leaderboard_OnLevelLoaded, Messages_OnLevelLoaded
 Leaderboard_OnLevelLoaded = function() hits.lb = hits.lb + 1; lbOrig() end
-ServerMessage_OnLevelLoaded = function() hits.tips = hits.tips + 1; tipsOrig() end
+Messages_OnLevelLoaded = function() hits.tips = hits.tips + 1; tipsOrig() end
 
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("both listeners run when enabled", hits.lb == 1 and hits.tips == 1)
 
-ModuleManager.SetEnabled("ServerMessage", false)
+ModuleManager.SetEnabled("Messages", false)
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("disabled module skipped", hits.lb == 2 and hits.tips == 1)
 
-ModuleManager.SetEnabled("ServerMessage", true)
+ModuleManager.SetEnabled("Messages", true)
 EventManager.Invoke("RacingApi_OnLevelLoaded")
 check("re-enabled module runs again", hits.lb == 3 and hits.tips == 2)
 
@@ -430,6 +430,26 @@ check("leaderboard toggle redraws rows", lastOverride and lastOverride.id == "42
 SettingsManager.Set("Leaderboard", "showUsername", true)
 CommandManager.Execute("!reset", "42", "u", "!reset", {})
 check("!reset forgets leaderboard data", lbState.playerPositions["42"] == nil and lbState.playerTimes["42"] == nil)
+
+-- Server message turned off over a level load doesn't stay paused
+RacingApi_OnRoundEnded()
+ModuleManager.SetEnabled("ServerMessage", false)
+RacingApi_OnLevelLoaded()
+ModuleManager.SetEnabled("ServerMessage", true)
+check("server message unpaused after a level load while off", global.modules.ServerMessage.paused == false)
+
+-- Turning Lobby off drops the stream link (or sets the unload name)
+config.modules.Streamer.primary = "twitch.tv/test"
+SettingsManager.Set("Streamer", "appendToLobbyName", true)
+Lobby_SetName("Plain")
+config.modules.Lobby.unloadName = ""
+ModuleManager.SetEnabled("Lobby", false)
+check("lobby off removes the stream link", lobbyName == "Plain")
+ModuleManager.SetEnabled("Lobby", true)
+config.modules.Lobby.unloadName = "Closed"
+ModuleManager.SetEnabled("Lobby", false)
+check("lobby off sets the unload name", lobbyName == "Closed")
+ModuleManager.SetEnabled("Lobby", true)
 
 for _, l in ipairs(logs) do print("  log: " .. l) end
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
