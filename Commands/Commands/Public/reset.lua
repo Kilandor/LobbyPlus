@@ -1,6 +1,7 @@
 function Command_reset(playerId, username, message, parsed_args, cmd)
 	RoomService.RemovePlayerFromLeaderboard(playerId, false)
 	RoomService.SetPlayerLeaderboardOverrides(playerId, "", "", "", "", "")
+	Leaderboard_ForgetPlayer(playerId)
 	sendPrivateMessage(playerId, "Your leaderboard time has been reset")
 end
 

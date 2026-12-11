@@ -23,6 +23,6 @@ lbState.resetTimers = {}
 lbState.overridesDisabled = false
 
 SettingsManager.Register("Leaderboard", lbConfig, {
-	{ key = "showUsername", type = "bool", label = "Colored usernames" },
-	{ key = "showMedals", type = "bool", label = "Medal times" }
+	{ key = "showUsername", type = "bool", label = "Colored usernames", onChange = function() Leaderboard_RefreshAll() end },
+	{ key = "showMedals", type = "bool", label = "Medal times", onChange = function() Leaderboard_RefreshAll() end }
 })

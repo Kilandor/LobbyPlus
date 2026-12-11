@@ -12,6 +12,30 @@ function Leaderboard_ResetState()
 end
 
 ----------------------------------------
+-- Drops a player's cached position, time and arrow timer (left or reset their time)
+function Leaderboard_ForgetPlayer(steamID)
+	lbState.playerPositions[steamID] = nil
+	lbState.playerTimes[steamID] = nil
+	lbState.playerInfo[steamID] = nil
+	lbState.resetTimers[steamID] = nil
+end
+
+----------------------------------------
+-- Redraws every tracked player's normal override, e.g. after a setting changed
+-- Players with a running arrow timer get the new look when it runs out
+function Leaderboard_RefreshAll()
+	if not ModuleManager.IsEnabled("Leaderboard") then
+		return
+	end
+	for steamID, info in pairs(lbState.playerInfo) do
+		local time = lbState.playerTimes[steamID]
+		if time and not lbState.resetTimers[steamID] then
+			Leaderboard_SetNormalOverride(steamID, time, info.chatColor, info.fullName)
+		end
+	end
+end
+
+----------------------------------------
 -- Removes every override this module set and resets the sorting method
 function Leaderboard_ClearOverrides()
 	for steamID, _ in pairs(lbState.playerInfo) do

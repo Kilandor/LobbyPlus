@@ -167,8 +167,5 @@ end
 function Leaderboard_OnPlayerLeft(player)
 	local steamID = player.SteamID
 	RoomService.SetPlayerLeaderboardOverrides(steamID, "", "", "", "", "")
-	lbState.playerPositions[steamID] = nil
-	lbState.playerTimes[steamID] = nil
-	lbState.playerInfo[steamID] = nil
-	lbState.resetTimers[steamID] = nil
+	Leaderboard_ForgetPlayer(steamID)
 end
