@@ -50,4 +50,6 @@ The host is always an admin. Add other players by SteamID64 in the Core tab.
 
 ## Credits
 
-Created by Kilandor. Special thanks to Metalted.
+- Created by Kilandor
+- Additional code by Hi_Im_Yolo
+- Original thanks to Metalted
