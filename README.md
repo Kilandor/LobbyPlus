@@ -1,5 +1,3 @@
-<p align="center"><img src="logo.png" alt="LobbyPlus" width="400"></p>
-
 # LobbyPlus
 
 A Zeepkist lobby script for hosts. It runs your lobby for you: lobby names, round timers, chat messages, a server message, leaderboard extras and a few chat commands. Everything is set up in an in-game config window.
