@@ -8,8 +8,8 @@ end
 
 function TimeVote_OnLobbyTimer(time)
 	if VoteManager.Get("TimeVote") then
-		-- The round time was raised above the vote, e.g. by an admin
-		if time > tvState.startAt + 1 then
+		-- The round time was raised above the vote, e.g. by an admin, or every option was turned off
+		if time > tvState.startAt + 1 or #TimeVote_Options() == 0 then
 			VoteManager.Cancel("TimeVote")
 		end
 		return
@@ -20,7 +20,7 @@ function TimeVote_OnLobbyTimer(time)
 			ServerMessage_ClearOverride()
 		end
 	end
-	if not tvState.done and tvState.startAt > 0 and time <= tvState.startAt and time > tvConfig.closeAt then
+	if not tvState.done and tvState.startAt > 0 and time <= tvState.startAt and time > tvConfig.closeAt and #TimeVote_Options() > 0 then
 		TimeVote_Start(time)
 	end
 end

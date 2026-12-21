@@ -294,6 +294,45 @@ EventManager.Invoke("RacingApi_OnLevelLoaded")
 RoomService_OnLobbyTimer(90)
 RoomService_OnLobbyTimer(200)
 check("raised round time cancels the vote", VoteManager.Get("TimeVote") == nil)
+
+-- Time vote options: toggles and the !vr3 time
+local tvConfig = config.modules.TimeVote
+local function tvOpen()
+	EventManager.Invoke("RacingApi_OnLevelLoaded")
+	RoomService_OnLobbyTimer(90)
+	return VoteManager.Get("TimeVote")
+end
+local function tvFinish()
+	for t = 89, 2, -1 do RoomService_OnLobbyTimer(t) end
+end
+local tvParams = TimeVote_Params(tvOpen())
+check("all options listed", tvParams.vote_options:find("!vr1</color> = 1:00 | <#90EE90>!vr2</color> = 3:00 | <#90EE90>!vr3</color> = reset ", 1, true) and TimeVote_CommandList() == "!vr1, !vr2 or !vr3")
+SettingsManager.Set("TimeVote", "shortEnabled", false)
+SettingsManager.Set("TimeVote", "resetFull", false)
+SettingsManager.Set("TimeVote", "resetTime", 240)
+tv = tvOpen()
+CommandManager.Execute("!vr1", "p1", "u", "!vr1", {})
+check("disabled option can't be voted for", tv.counts.short == 0 and tv.voters.p1 == nil and not listCommands("p1"):find("!vr1", 1, true))
+check("disabled option hidden from the messages", TimeVote_Params(tv).vote_options == "<#90EE90>!vr2</color> = 3:00 | <#90EE90>!vr3</color> = 4:00"
+	and TimeVote_Params(tv).vote_counts == "<#90EE90>0</color>/<#90EE90>0</color>" and TimeVote_CommandList() == "!vr2 or !vr3")
+for i = 1, 4 do CommandManager.Execute("!vr3", "p" .. i, "u", "!vr3", {}) end
+tvFinish()
+check("!vr3 sets its own time", roundLength == 240)
+tvOpen()
+roundLength = nil
+for i = 1, 4 do CommandManager.Execute("!vr3", "p" .. i, "u", "!vr3", {}) end
+SettingsManager.Set("TimeVote", "resetEnabled", false)
+tvFinish()
+check("option turned off mid vote can't win", roundLength == nil and not commandEnabled("!vr") and not commandEnabled("!vr3"))
+SettingsManager.Set("TimeVote", "longEnabled", false)
+check("no vote with every option off", tvOpen() == nil)
+for _, key in ipairs({ "shortEnabled", "longEnabled", "resetEnabled", "resetFull" }) do SettingsManager.Set("TimeVote", key, true) end
+commandToggle("!vr3", false)
+check("Commands tab toggle falls back to !vr", TimeVote_CommandList() == "!vr1, !vr2 or !vr")
+commandToggle("!vr3", true)
+local shipped = tvConfig.startChat
+Settings_Import({ settings = { TimeVote = { startChat = SettingsManager.Groups.TimeVote.byKey.startChat.oldDefaults[1], thanksChat = "Custom" } } }, true)
+check("old default message moves to the new one", tvConfig.startChat == shipped and shipped:find("{vote_commands}", 1, true) and tvConfig.thanksChat == "Custom")
 ModuleManager.SetEnabled("TimeVote", false)
 
 -- Repeated chat message works again after the next tick

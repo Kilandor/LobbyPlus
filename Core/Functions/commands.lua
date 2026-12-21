@@ -5,13 +5,16 @@ end
 
 -- Checks if a command is enabled
 -- Commands are on unless config.commands explicitly sets them to false,
--- or they belong to a module that is disabled
+-- they belong to a module that is disabled, or their own available check says no
 function commandEnabled(cmd)
 	local command = CommandManager.Get(cmd)
 	if command and command.locked then
 		return true
 	end
 	if command and not ModuleManager.IsEnabled(command.module) then
+		return false
+	end
+	if command and command.available and not command.available(cmd) then
 		return false
 	end
 	for _, group in pairs(config.commands) do
