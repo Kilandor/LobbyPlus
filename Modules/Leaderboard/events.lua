@@ -169,3 +169,15 @@ function Leaderboard_OnPlayerLeft(player)
 	RoomService.SetPlayerLeaderboardOverrides(steamID, "", "", "", "", "")
 	Leaderboard_ForgetPlayer(steamID)
 end
+
+----------------------------------------
+-- The reset sent on leave may not be applied once the player is gone, so an old time can
+-- still show when they rejoin. Only sends a reset if the game still has an override for them
+function Leaderboard_OnPlayerJoined(player)
+	local steamID = player.SteamID
+	Leaderboard_ForgetPlayer(steamID)
+	local override = RoomService.GetLeaderboardOverride(steamID)
+	if override and (override.overrideTimeText ~= "" or override.overrideNameText ~= "" or override.overridePositionText ~= "") then
+		RoomService.SetPlayerLeaderboardOverrides(steamID, "", "", "", "", "")
+	end
+end

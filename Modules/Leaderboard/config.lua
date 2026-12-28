@@ -7,6 +7,7 @@ local lbConfig, lbState = ModuleManager.Register("Leaderboard", {
 EventManager.Register("RoomService_OnPlayerSetTime", "Leaderboard_OnPlayerSetTime", "Leaderboard")
 EventManager.Register("RoomService_OnLobbyTimer", "Leaderboard_OnLobbyTimer", "Leaderboard")
 EventManager.Register("MultiplayerApi_OnPlayerLeft", "Leaderboard_OnPlayerLeft", "Leaderboard")
+EventManager.Register("MultiplayerApi_OnPlayerJoined", "Leaderboard_OnPlayerJoined", "Leaderboard")
 EventManager.Register("RacingApi_OnLevelLoaded", "Leaderboard_OnLevelLoaded", "Leaderboard")
 
 -- Enable colored usernames on leaderboard
