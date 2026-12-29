@@ -73,7 +73,8 @@ function VoteManager.Cast(name, steamId, optionId)
 		if previous == optionId then
 			return false, "same"
 		end
-		if not vote.type.allowChange then
+		-- A vote for an option that was turned off since can always be changed
+		if not vote.type.allowChange and VoteManager.OptionEnabled(vote.type.byId[previous]) then
 			return false, "voted"
 		end
 		vote.counts[previous] = vote.counts[previous] - 1
