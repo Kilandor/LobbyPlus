@@ -76,6 +76,13 @@ function Settings_Import(data, silent)
 			if setting and setting.type == "list" and type(value) == "table" and next(value) == nil then
 				value = {}
 			end
+			-- Never customized, move on to the current default
+			for _, old in ipairs(setting and setting.oldDefaults or {}) do
+				if value == old and Storage.defaults then
+					value = Storage.defaults.settings[group][key]
+					break
+				end
+			end
 			if not setting or not SettingsManager.Set(group, key, value, silent) then
 				skipped = skipped + 1
 			end

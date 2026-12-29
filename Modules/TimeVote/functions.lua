@@ -1,7 +1,7 @@
 local tvConfig = config.modules.TimeVote
 local tvState = global.modules.TimeVote
 
--- Round length the reset option goes back to
+-- Full round length, the reset option goes back to it unless it has its own time
 function TimeVote_BaseLength()
 	return Lobby_RoundLength()
 end
@@ -12,8 +12,54 @@ function TimeVote_OptionTime(id)
 		return tvConfig.shortTime
 	elseif id == "long" then
 		return tvConfig.longTime
+	elseif not tvConfig.resetFull then
+		return tvConfig.resetTime
 	end
 	return TimeVote_BaseLength()
+end
+
+-- Time of an option as text, "reset 5:00" when it goes back to the full round
+function TimeVote_OptionText(id, resetWord)
+	local text = seconds_to_human_readable(TimeVote_OptionTime(id))
+	if id == "reset" and tvConfig.resetFull then
+		text = resetWord .. " " .. text
+	end
+	return text
+end
+
+-- Command players use for an option, nil when it is off here or in the Commands tab
+function TimeVote_OptionCommand(id)
+	if id == "short" then
+		return commandEnabled("!vr1") and "!vr1" or nil
+	elseif id == "long" then
+		return commandEnabled("!vr2") and "!vr2" or nil
+	end
+	return commandEnabled("!vr3") and "!vr3" or commandEnabled("!vr") and "!vr" or nil
+end
+
+-- Enabled options in order, { { id = "short", cmd = "!vr1" }, ... }
+function TimeVote_Options()
+	local options = {}
+	for _, id in ipairs({ "short", "long", "reset" }) do
+		local cmd = TimeVote_OptionCommand(id)
+		if cmd then
+			table.insert(options, { id = id, cmd = cmd })
+		end
+	end
+	return options
+end
+
+-- "!vr1, !vr2 or !vr3" with only the enabled commands
+function TimeVote_CommandList()
+	local text = ""
+	local options = TimeVote_Options()
+	for i, option in ipairs(options) do
+		if i > 1 then
+			text = text .. (i == #options and " or " or ", ")
+		end
+		text = text .. option.cmd
+	end
+	return text
 end
 
 -- Seconds left in the round when the vote opens
@@ -31,10 +77,17 @@ function TimeVote_StartAt()
 end
 
 function TimeVote_Params(vote)
+	local optionTexts, countTexts = {}, {}
+	for _, option in ipairs(TimeVote_Options()) do
+		table.insert(optionTexts, "<#90EE90>" .. option.cmd .. "</color> = " .. TimeVote_OptionText(option.id, "reset"))
+		table.insert(countTexts, "<#90EE90>" .. vote.counts[option.id] .. "</color>")
+	end
 	return {
+		vote_options = table.concat(optionTexts, " | "),
+		vote_counts = table.concat(countTexts, "/"),
 		short_time = seconds_to_human_readable(tvConfig.shortTime),
 		long_time = seconds_to_human_readable(tvConfig.longTime),
-		reset_time = seconds_to_human_readable(TimeVote_BaseLength()),
+		reset_time = seconds_to_human_readable(TimeVote_OptionTime("reset")),
 		votes_short = vote.counts.short,
 		votes_long = vote.counts.long,
 		votes_reset = vote.counts.reset,
@@ -45,11 +98,11 @@ function TimeVote_Params(vote)
 end
 
 VoteManager.Register("TimeVote", {
-	-- Ties go to the later option, so more time wins
+	-- Ties go to the later option
 	options = {
-		{ id = "short", label = "!vr1" },
-		{ id = "long", label = "!vr2" },
-		{ id = "reset", label = "!vr3" }
+		{ id = "short", label = "!vr1", enabled = function() return TimeVote_OptionCommand("short") ~= nil end },
+		{ id = "long", label = "!vr2", enabled = function() return TimeVote_OptionCommand("long") ~= nil end },
+		{ id = "reset", label = "!vr3", enabled = function() return TimeVote_OptionCommand("reset") ~= nil end }
 	},
 	needed = function()
 		local players = RoomService.GetPlayerCount()
@@ -76,10 +129,7 @@ VoteManager.Register("TimeVote", {
 		elseif result.passed then
 			local time = TimeVote_OptionTime(result.winner)
 			RoomService.SetRoundLength(time)
-			local label = seconds_to_human_readable(time)
-			if result.winner == "reset" then
-				label = "Reset " .. label
-			end
+			local label = TimeVote_OptionText(result.winner, "Reset")
 			text, toChat = formatByKey(tvConfig.passedText, { winner = label }), tvConfig.passedChat
 		else
 			text, toChat = formatByKey(tvConfig.failedText, params), tvConfig.failedChat
@@ -109,7 +159,7 @@ function TimeVote_Start(time)
 	tvState.minReachedSent = false
 	tvState.resultTicks = 0
 	if tvConfig.startChatEnabled then
-		sendChatMessage(tvConfig.startChat)
+		sendChatMessage(formatByKey(tvConfig.startChat, { vote_commands = TimeVote_CommandList() }))
 	end
 	VoteManager.Start("TimeVote", duration)
 	return true

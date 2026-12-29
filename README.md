@@ -9,7 +9,7 @@ A Zeepkist lobby script for hosts. It runs your lobby for you: lobby names, roun
 - **Messages**: welcome message, round end, end warning, last chance to reset, and reminders every few rounds (including a stream reminder).
 - **Leaderboard**: colored usernames, medal colored times and position change arrows.
 - **Streamer**: your stream links in messages and the lobby name, plus collab streamers with `!collab`.
-- **Time Vote** (off by default): near the end of a round players vote for more time or to reset the round time.
+- **Time Vote** (off by default): near the end of a round players vote for more time or to reset the round time. Each option can be turned off.
 - **Config window**: every setting, module and command in one window, saved between sessions, with presets you can save and load.
 
 ## Running it
