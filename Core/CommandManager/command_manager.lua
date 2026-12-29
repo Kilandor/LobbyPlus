@@ -8,7 +8,8 @@ CommandManager.Order = {}
 -- Registers a command handler
 -- names: a command name or a table of names/aliases, e.g. {"!coin", "coin?"}
 -- handler: function(playerId, username, message, parsed_args, cmd)
--- options: { admin = true|false, help = "Help text shown by !help", module = "ModuleName" }
+-- options: { admin = true|false, help = "Help text shown by !help", module = "ModuleName", available = function(cmd) return true end }
+-- available: extra on/off check, e.g. a module setting, off acts like a disabled command
 -- A command with a module is only available while that module is enabled
 function CommandManager.Register(names, handler, options)
 	if type(names) == "string" then
@@ -27,6 +28,7 @@ function CommandManager.Register(names, handler, options)
 		admin = options.admin == true,
 		help = options.help,
 		module = options.module,
+		available = options.available,
 		-- Always on, can't be disabled or listed in the Commands tab
 		locked = options.locked == true
 	}

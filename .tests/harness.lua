@@ -56,6 +56,13 @@ check("player join runs", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "1",
 local lbReset
 RoomService.SetPlayerLeaderboardOverrides = function(id, t) if t == "" then lbReset = id end end
 check("player left resets leaderboard", (pcall(MultiplayerApi_OnPlayerLeft, { SteamID = "7" })) and lbReset == "7")
+-- Rejoin: a leftover override is reset, nothing is sent when there is none
+lbReset = nil
+RoomService.GetLeaderboardOverride = function(id) return { SteamID = id, overrideTimeText = "0:30", overrideNameText = "", overridePositionText = "" } end
+check("rejoin resets leftover leaderboard time", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "7", GetTaggedUsername = function() return "u" end })) and lbReset == "7")
+lbReset = nil
+RoomService.GetLeaderboardOverride = function() return { SteamID = "0", overrideTimeText = "", overrideNameText = "", overridePositionText = "" } end
+check("join without override sends no reset", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "7", GetTaggedUsername = function() return "u" end })) and lbReset == nil)
 check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
@@ -294,6 +301,53 @@ EventManager.Invoke("RacingApi_OnLevelLoaded")
 RoomService_OnLobbyTimer(90)
 RoomService_OnLobbyTimer(200)
 check("raised round time cancels the vote", VoteManager.Get("TimeVote") == nil)
+
+-- Time vote options: toggles and the !vr3 time
+local tvConfig = config.modules.TimeVote
+local function tvOpen()
+	EventManager.Invoke("RacingApi_OnLevelLoaded")
+	RoomService_OnLobbyTimer(90)
+	return VoteManager.Get("TimeVote")
+end
+local function tvFinish()
+	for t = 89, 2, -1 do RoomService_OnLobbyTimer(t) end
+end
+local tvParams = TimeVote_Params(tvOpen())
+check("all options listed", tvParams.vote_options:find("!vr1</color> = 1:00 | <#90EE90>!vr2</color> = 3:00 | <#90EE90>!vr3</color> = reset ", 1, true) and TimeVote_CommandList() == "!vr1, !vr2 or !vr3")
+SettingsManager.Set("TimeVote", "shortEnabled", false)
+SettingsManager.Set("TimeVote", "resetFull", false)
+SettingsManager.Set("TimeVote", "resetTime", 240)
+tv = tvOpen()
+CommandManager.Execute("!vr1", "p1", "u", "!vr1", {})
+check("disabled option can't be voted for", tv.counts.short == 0 and tv.voters.p1 == nil and not listCommands("p1"):find("!vr1", 1, true))
+check("disabled option hidden from the messages", TimeVote_Params(tv).vote_options == "<#90EE90>!vr2</color> = 3:00 | <#90EE90>!vr3</color> = 4:00"
+	and TimeVote_Params(tv).vote_counts == "<#90EE90>0</color>/<#90EE90>0</color>" and TimeVote_CommandList() == "!vr2 or !vr3")
+for i = 1, 4 do CommandManager.Execute("!vr3", "p" .. i, "u", "!vr3", {}) end
+tvFinish()
+check("!vr3 sets its own time", roundLength == 240)
+tvOpen()
+roundLength = nil
+for i = 1, 4 do CommandManager.Execute("!vr3", "p" .. i, "u", "!vr3", {}) end
+SettingsManager.Set("TimeVote", "resetEnabled", false)
+tvFinish()
+check("option turned off mid vote can't win", roundLength == nil and not commandEnabled("!vr") and not commandEnabled("!vr3"))
+SettingsManager.Set("TimeVote", "resetEnabled", true)
+tv = tvOpen()
+CommandManager.Execute("!vr2", "p1", "u", "!vr2", {})
+CommandManager.Execute("!vr3", "p1", "u", "!vr3", {})
+check("one vote each while the option is on", tv.voters.p1 == "long" and tv.counts.reset == 0)
+SettingsManager.Set("TimeVote", "longEnabled", false)
+CommandManager.Execute("!vr3", "p1", "u", "!vr3", {})
+check("can vote again after the option was turned off", tv.voters.p1 == "reset" and tv.counts.reset == 1 and tv.counts.long == 0)
+SettingsManager.Set("TimeVote", "resetEnabled", false)
+check("no vote with every option off", tvOpen() == nil)
+for _, key in ipairs({ "shortEnabled", "longEnabled", "resetEnabled", "resetFull" }) do SettingsManager.Set("TimeVote", key, true) end
+commandToggle("!vr3", false)
+check("Commands tab toggle falls back to !vr", TimeVote_CommandList() == "!vr1, !vr2 or !vr")
+commandToggle("!vr3", true)
+local shipped = tvConfig.startChat
+Settings_Import({ settings = { TimeVote = { startChat = SettingsManager.Groups.TimeVote.byKey.startChat.oldDefaults[1], thanksChat = "Custom" } } }, true)
+check("old default message moves to the new one", tvConfig.startChat == shipped and shipped:find("{vote_commands}", 1, true) and tvConfig.thanksChat == "Custom")
 ModuleManager.SetEnabled("TimeVote", false)
 
 -- Repeated chat message works again after the next tick
@@ -393,6 +447,25 @@ check("failed delete reports failure", Presets_Delete("Keep") == false and Stora
 RoomService.SaveData = realSave
 check("delete clears the current preset", Presets_Delete("Keep") and Storage.preset == nil)
 
+-- A preset from an older version doesn't have the newer settings
+SettingsManager.Set("TimeVote", "shortTime", 75)
+Presets_Save("Old")
+for _, key in ipairs({ "shortEnabled", "longEnabled", "resetEnabled", "resetFull", "resetTime" }) do
+	storage[Storage.presetsFile].Old.settings.TimeVote[key] = nil
+end
+SettingsManager.Set("TimeVote", "shortTime", 90)
+SettingsManager.Set("TimeVote", "shortEnabled", false)
+SettingsManager.Set("TimeVote", "resetFull", false)
+SettingsManager.Set("TimeVote", "resetTime", 200)
+Presets_Load("Old")
+do
+	local tv = config.modules.TimeVote
+	check("old preset sets newer settings to their defaults", tv.shortEnabled and tv.resetFull and tv.resetTime == Storage.defaults.settings.TimeVote.resetTime)
+	check("old preset keeps its own values", tv.shortTime == 75 and Presets_CurrentLabel() == "Old")
+end
+Presets_Delete("Old")
+SettingsManager.Set("TimeVote", "shortTime", 60)
+
 -- Empty admin list gets the local SteamID
 config.adminList = {}
 Admins_FillEmpty()
@@ -450,6 +523,83 @@ config.modules.Lobby.unloadName = "Closed"
 ModuleManager.SetEnabled("Lobby", false)
 check("lobby off sets the unload name", lobbyName == "Closed")
 ModuleManager.SetEnabled("Lobby", true)
+
+-- Leaderboard arrows only for the visible top 10
+local lbTimes, lbSent, lbReads = {}, {}, 0
+RoomService.GetLeaderboard = function()
+	lbReads = lbReads + 1
+	local list = {}
+	for id, t in pairs(lbTimes) do table.insert(list, { SteamID = id, Time = t }) end
+	table.sort(list, function(a, b) return a.Time < b.Time end)
+	return list
+end
+RoomService.SetPlayerLeaderboardOverrides = function(id, t, n, pos) table.insert(lbSent, { id = id, time = t, name = n, pos = pos }) end
+-- Sets a time like a real finish (leaderboard first), returns the updates sent
+local function lbFinish(id, time)
+	lbTimes[id], lbSent = time, {}
+	RoomService_OnPlayerSetTime({ SteamID = id, Time = time, chatColor = "#ffffff", FullName = id })
+	return lbSent
+end
+-- Runs the lobby timer until all arrows are cleared, returns the updates sent
+local function lbClear()
+	lbSent = {}
+	for t = 304, 300, -1 do RoomService_OnLobbyTimer(t) end
+	return lbSent
+end
+local function lbArrow(id)
+	for _, o in ipairs(lbSent) do if o.id == id then return (o.pos:gsub("<[^>]*>", "")) end end
+end
+-- Fresh level with players p1 to pN on positions 1 to N
+local function lbFill(n)
+	lbTimes = {}
+	RacingApi_OnLevelLoaded()
+	for i = 1, n do lbFinish("p" .. i, 100 + i) end
+	lbClear()
+end
+
+lbFill(64)
+lbReads = 0
+local sentNow = #lbFinish("p64", 50)
+local arrowFirst, arrowTenth, arrowOut = lbArrow("p64"), lbArrow("p9"), lbArrow("p10")
+local sentLater = #lbClear()
+print("  64 players, last to 1st: " .. sentNow .. " updates at once, " .. sentLater .. " on the clear")
+check("last to 1st updates only the top 10", sentNow == 10 and sentLater == 10)
+check("last to 1st arrows", arrowFirst == "+63" and arrowTenth == "-1")
+check("10th pushed to 11th gets no update", arrowOut == nil)
+check("leaderboard read once per time", lbReads == 1)
+
+lbFill(20)
+lbFinish("p20", 111.5)
+check("new time outside the top 10 sends one plain update", #lbSent == 1 and lbSent[1].id == "p20" and lbSent[1].pos == "" and lbSent[1].name:find("p20", 1, true) ~= nil and lbSent[1].time ~= "" and not lbSent[1].time:find("<color", 1, true))
+check("nothing sent later outside the top 10", #lbClear() == 0)
+check("first time outside the top 10 sends one plain update", #lbFinish("new", 200) == 1 and lbSent[1].pos == "" and #lbClear() == 0)
+check("slower time outside the top 10 sends nothing", (function()
+	lbSent = {}
+	RoomService_OnPlayerSetTime({ SteamID = "p19", Time = 300, chatColor = "#ffffff", FullName = "p19" })
+	return #lbSent == 0
+end)())
+
+-- p20 moved to 12th above, so p15 is 16th: its arrow is only right if that was tracked
+lbFinish("p15", 104.5)
+check("entering the top 10 shows the right arrow", lbArrow("p15") == "+11" and lbArrow("p5") == "-1" and lbArrow("p9") == "-1" and lbArrow("p10") == nil and #lbSent == 6)
+check("entering the top 10 clears the arrows", #lbClear() == 6)
+
+-- An arrow that is running when its player drops out is still cleared once
+lbFill(12)
+lbFinish("p12", 108.5)
+check("9th to 10th gets an arrow", lbArrow("p9") == "-1")
+lbFinish("p11", 107.5)
+check("dropping out with a running arrow sends no new arrow", lbArrow("p9") == nil)
+local dropClears = 0
+for _, o in ipairs(lbClear()) do if o.id == "p9" and o.pos == "" then dropClears = dropClears + 1 end end
+check("running arrow cleared once after dropping out", dropClears == 1)
+-- A new time while dropped out replaces the running arrow
+lbFill(12)
+lbFinish("p12", 108.5)
+lbFinish("p11", 107.5)
+lbFinish("p9", 108.7)
+check("new time after dropping out sends one plain update", #lbSent == 1 and lbSent[1].id == "p9" and lbSent[1].pos == "")
+check("dropped arrow timer sends nothing more", (function() lbClear() return lbArrow("p9") == nil end)())
 
 for _, l in ipairs(logs) do print("  log: " .. l) end
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))

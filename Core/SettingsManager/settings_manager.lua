@@ -13,6 +13,7 @@ SettingsManager.Types = { bool = true, int = true, number = true, text = true, c
 -- list: { { key = "a.b", type = "bool|int|number|text|color|list", label = "", help = "", min = 0, max = 10, onChange = function(value) end }, ... }
 -- section = "Name" starts a new labeled section in the config window at this setting
 -- list settings can set itemType = "int"|"number" to hold numbers instead of text
+-- oldDefaults = { ... } earlier shipped values, saves still holding one get the current default
 -- key can be a dotted path into nested tables, e.g. "welcome.enabled"
 function SettingsManager.Register(group, root, list)
 	if not SettingsManager.Groups[group] then

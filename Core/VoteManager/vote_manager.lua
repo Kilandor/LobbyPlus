@@ -13,6 +13,7 @@ EventManager.Register("RoomService_OnLobbyTimer", "VoteManager_OnLobbyTimer")
 -- name: unique vote type name
 -- def: {
 --   options = { { id = "yes", label = "Yes" }, ... }, -- in order, ties go to the later option unless tieFirst
+--   -- an option can have enabled = function() return true end, while off it can't be voted for or win
 --   tieFirst = true|false, -- ties go to the earlier option instead
 --   allowChange = true|false, -- players can change their vote, otherwise one vote each
 --   needed = function(vote) return 3 end, -- votes needed to pass, default 1
@@ -29,6 +30,10 @@ function VoteManager.Register(name, def)
 	end
 	VoteManager.Types[name] = def
 	return def
+end
+
+function VoteManager.OptionEnabled(option)
+	return option.enabled == nil or option.enabled() == true
 end
 
 -- Returns the running vote of a type, or nil
@@ -59,7 +64,8 @@ function VoteManager.Cast(name, steamId, optionId)
 	if not vote then
 		return false, "none"
 	end
-	if not vote.type.byId[optionId] then
+	local option = vote.type.byId[optionId]
+	if not option or not VoteManager.OptionEnabled(option) then
 		return false, "option"
 	end
 	local previous = vote.voters[steamId]
@@ -67,7 +73,8 @@ function VoteManager.Cast(name, steamId, optionId)
 		if previous == optionId then
 			return false, "same"
 		end
-		if not vote.type.allowChange then
+		-- A vote for an option that was turned off since can always be changed
+		if not vote.type.allowChange and VoteManager.OptionEnabled(vote.type.byId[previous]) then
 			return false, "voted"
 		end
 		vote.counts[previous] = vote.counts[previous] - 1
@@ -80,8 +87,10 @@ end
 
 function VoteManager.Total(vote)
 	local total = 0
-	for _, count in pairs(vote.counts) do
-		total = total + count
+	for _, option in ipairs(vote.type.options) do
+		if VoteManager.OptionEnabled(option) then
+			total = total + vote.counts[option.id]
+		end
 	end
 	return total
 end
@@ -97,7 +106,7 @@ end
 function VoteManager.Winner(vote)
 	local winner, best = nil, 0
 	for _, option in ipairs(vote.type.options) do
-		local count = vote.counts[option.id]
+		local count = VoteManager.OptionEnabled(option) and vote.counts[option.id] or 0
 		if count > best or (count == best and count > 0 and not vote.type.tieFirst) then
 			winner, best = option, count
 		end

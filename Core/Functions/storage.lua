@@ -76,6 +76,13 @@ function Settings_Import(data, silent)
 			if setting and setting.type == "list" and type(value) == "table" and next(value) == nil then
 				value = {}
 			end
+			-- Never customized, move on to the current default
+			for _, old in ipairs(setting and setting.oldDefaults or {}) do
+				if value == old and Storage.defaults then
+					value = Storage.defaults.settings[group][key]
+					break
+				end
+			end
 			if not setting or not SettingsManager.Set(group, key, value, silent) then
 				skipped = skipped + 1
 			end
@@ -237,12 +244,35 @@ function Settings_LoadDefaults()
 	return true
 end
 
+-- Adds the shipped value for everything a snapshot doesn't have, e.g. settings newer than the preset
+function Settings_FillMissing(data)
+	local defaults = Storage.defaults
+	if type(data) ~= "table" or not defaults then
+		return
+	end
+	local function fill(target, source)
+		for key, value in pairs(source) do
+			if target[key] == nil then
+				target[key] = value
+			end
+		end
+		return target
+	end
+	data.settings = data.settings or {}
+	for group, values in pairs(defaults.settings) do
+		data.settings[group] = fill(data.settings[group] or {}, values)
+	end
+	data.modules = fill(data.modules or {}, defaults.modules)
+	data.commands = fill(data.commands or {}, defaults.commands)
+end
+
 -- Returns true and the skipped count, or false if the preset doesn't exist
 function Presets_Load(name)
 	local data = Presets_All()[name]
 	if not data then
 		return false
 	end
+	Settings_FillMissing(data)
 	local skipped = Settings_Import(data, false)
 	Presets_SetCurrent(name)
 	return true, skipped
