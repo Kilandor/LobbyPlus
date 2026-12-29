@@ -447,6 +447,25 @@ check("failed delete reports failure", Presets_Delete("Keep") == false and Stora
 RoomService.SaveData = realSave
 check("delete clears the current preset", Presets_Delete("Keep") and Storage.preset == nil)
 
+-- A preset from an older version doesn't have the newer settings
+SettingsManager.Set("TimeVote", "shortTime", 75)
+Presets_Save("Old")
+for _, key in ipairs({ "shortEnabled", "longEnabled", "resetEnabled", "resetFull", "resetTime" }) do
+	storage[Storage.presetsFile].Old.settings.TimeVote[key] = nil
+end
+SettingsManager.Set("TimeVote", "shortTime", 90)
+SettingsManager.Set("TimeVote", "shortEnabled", false)
+SettingsManager.Set("TimeVote", "resetFull", false)
+SettingsManager.Set("TimeVote", "resetTime", 200)
+Presets_Load("Old")
+do
+	local tv = config.modules.TimeVote
+	check("old preset sets newer settings to their defaults", tv.shortEnabled and tv.resetFull and tv.resetTime == Storage.defaults.settings.TimeVote.resetTime)
+	check("old preset keeps its own values", tv.shortTime == 75 and Presets_CurrentLabel() == "Old")
+end
+Presets_Delete("Old")
+SettingsManager.Set("TimeVote", "shortTime", 60)
+
 -- Empty admin list gets the local SteamID
 config.adminList = {}
 Admins_FillEmpty()
