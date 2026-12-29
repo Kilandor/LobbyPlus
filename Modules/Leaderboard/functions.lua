@@ -21,6 +21,16 @@ function Leaderboard_ForgetPlayer(steamID)
 end
 
 ----------------------------------------
+-- Returns the current leaderboard as a table of SteamID -> position
+function Leaderboard_GetPositions()
+	local positions = {}
+	for i, entry in ipairs(RoomService.GetLeaderboard() or {}) do
+		positions[entry.SteamID] = i
+	end
+	return positions
+end
+
+----------------------------------------
 -- Redraws every tracked player's normal override, e.g. after a setting changed
 -- Players with a running arrow timer get the new look when it runs out
 function Leaderboard_RefreshAll()

@@ -451,6 +451,83 @@ ModuleManager.SetEnabled("Lobby", false)
 check("lobby off sets the unload name", lobbyName == "Closed")
 ModuleManager.SetEnabled("Lobby", true)
 
+-- Leaderboard arrows only for the visible top 10
+local lbTimes, lbSent, lbReads = {}, {}, 0
+RoomService.GetLeaderboard = function()
+	lbReads = lbReads + 1
+	local list = {}
+	for id, t in pairs(lbTimes) do table.insert(list, { SteamID = id, Time = t }) end
+	table.sort(list, function(a, b) return a.Time < b.Time end)
+	return list
+end
+RoomService.SetPlayerLeaderboardOverrides = function(id, t, n, pos) table.insert(lbSent, { id = id, time = t, name = n, pos = pos }) end
+-- Sets a time like a real finish (leaderboard first), returns the updates sent
+local function lbFinish(id, time)
+	lbTimes[id], lbSent = time, {}
+	RoomService_OnPlayerSetTime({ SteamID = id, Time = time, chatColor = "#ffffff", FullName = id })
+	return lbSent
+end
+-- Runs the lobby timer until all arrows are cleared, returns the updates sent
+local function lbClear()
+	lbSent = {}
+	for t = 304, 300, -1 do RoomService_OnLobbyTimer(t) end
+	return lbSent
+end
+local function lbArrow(id)
+	for _, o in ipairs(lbSent) do if o.id == id then return (o.pos:gsub("<[^>]*>", "")) end end
+end
+-- Fresh level with players p1 to pN on positions 1 to N
+local function lbFill(n)
+	lbTimes = {}
+	RacingApi_OnLevelLoaded()
+	for i = 1, n do lbFinish("p" .. i, 100 + i) end
+	lbClear()
+end
+
+lbFill(64)
+lbReads = 0
+local sentNow = #lbFinish("p64", 50)
+local arrowFirst, arrowTenth, arrowOut = lbArrow("p64"), lbArrow("p9"), lbArrow("p10")
+local sentLater = #lbClear()
+print("  64 players, last to 1st: " .. sentNow .. " updates at once, " .. sentLater .. " on the clear")
+check("last to 1st updates only the top 10", sentNow == 10 and sentLater == 10)
+check("last to 1st arrows", arrowFirst == "+63" and arrowTenth == "-1")
+check("10th pushed to 11th gets no update", arrowOut == nil)
+check("leaderboard read once per time", lbReads == 1)
+
+lbFill(20)
+lbFinish("p20", 111.5)
+check("new time outside the top 10 sends one plain update", #lbSent == 1 and lbSent[1].id == "p20" and lbSent[1].pos == "" and lbSent[1].name:find("p20", 1, true) ~= nil and lbSent[1].time ~= "" and not lbSent[1].time:find("<color", 1, true))
+check("nothing sent later outside the top 10", #lbClear() == 0)
+check("first time outside the top 10 sends one plain update", #lbFinish("new", 200) == 1 and lbSent[1].pos == "" and #lbClear() == 0)
+check("slower time outside the top 10 sends nothing", (function()
+	lbSent = {}
+	RoomService_OnPlayerSetTime({ SteamID = "p19", Time = 300, chatColor = "#ffffff", FullName = "p19" })
+	return #lbSent == 0
+end)())
+
+-- p20 moved to 12th above, so p15 is 16th: its arrow is only right if that was tracked
+lbFinish("p15", 104.5)
+check("entering the top 10 shows the right arrow", lbArrow("p15") == "+11" and lbArrow("p5") == "-1" and lbArrow("p9") == "-1" and lbArrow("p10") == nil and #lbSent == 6)
+check("entering the top 10 clears the arrows", #lbClear() == 6)
+
+-- An arrow that is running when its player drops out is still cleared once
+lbFill(12)
+lbFinish("p12", 108.5)
+check("9th to 10th gets an arrow", lbArrow("p9") == "-1")
+lbFinish("p11", 107.5)
+check("dropping out with a running arrow sends no new arrow", lbArrow("p9") == nil)
+local dropClears = 0
+for _, o in ipairs(lbClear()) do if o.id == "p9" and o.pos == "" then dropClears = dropClears + 1 end end
+check("running arrow cleared once after dropping out", dropClears == 1)
+-- A new time while dropped out replaces the running arrow
+lbFill(12)
+lbFinish("p12", 108.5)
+lbFinish("p11", 107.5)
+lbFinish("p9", 108.7)
+check("new time after dropping out sends one plain update", #lbSent == 1 and lbSent[1].id == "p9" and lbSent[1].pos == "")
+check("dropped arrow timer sends nothing more", (function() lbClear() return lbArrow("p9") == nil end)())
+
 for _, l in ipairs(logs) do print("  log: " .. l) end
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)
