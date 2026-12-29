@@ -56,6 +56,13 @@ check("player join runs", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "1",
 local lbReset
 RoomService.SetPlayerLeaderboardOverrides = function(id, t) if t == "" then lbReset = id end end
 check("player left resets leaderboard", (pcall(MultiplayerApi_OnPlayerLeft, { SteamID = "7" })) and lbReset == "7")
+-- Rejoin: a leftover override is reset, nothing is sent when there is none
+lbReset = nil
+RoomService.GetLeaderboardOverride = function(id) return { SteamID = id, overrideTimeText = "0:30", overrideNameText = "", overridePositionText = "" } end
+check("rejoin resets leftover leaderboard time", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "7", GetTaggedUsername = function() return "u" end })) and lbReset == "7")
+lbReset = nil
+RoomService.GetLeaderboardOverride = function() return { SteamID = "0", overrideTimeText = "", overrideNameText = "", overridePositionText = "" } end
+check("join without override sends no reset", (pcall(MultiplayerApi_OnPlayerJoined, { SteamID = "7", GetTaggedUsername = function() return "u" end })) and lbReset == nil)
 check("no errors logged by lifecycle", #logs == 0)
 
 -- Registration
