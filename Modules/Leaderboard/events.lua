@@ -1,31 +1,15 @@
 local lbConfig = config.modules.Leaderboard
 local lbState = global.modules.Leaderboard
 
+-- The leaderboard on screen shows this many players, only they get arrows and time splits
+local lbVisiblePositions = 10
+
 function Leaderboard_OnPlayerSetTime(playerTime)
-	-- Snapshot of the leaderboard BEFORE the update for deterioration detection
-	local oldLeaderboard = {}
-	local lb = RoomService.GetLeaderboard()
-	if lb then
-		for i, entry in ipairs(lb) do
-			oldLeaderboard[entry.SteamID] = i
-		end
-	end
-	
+	-- The leaderboard is already updated when this runs
+	local positions = Leaderboard_GetPositions()
+	local newPosition = positions[playerTime.SteamID]
 	local oldPosition = lbState.playerPositions[playerTime.SteamID]
 	local oldTime = lbState.playerTimes[playerTime.SteamID]
-	
-	-- Determine new position after set (leaderboard is already updated)
-	local newPosition = oldLeaderboard[playerTime.SteamID]
-	-- After the set, the position may have changed; we read again
-	local lbNew = RoomService.GetLeaderboard()
-	if lbNew then
-		for i, entry in ipairs(lbNew) do
-			if entry.SteamID == playerTime.SteamID then
-				newPosition = i
-				break
-			end
-		end
-	end
 	
 	-- If overrides are disabled (last second of round), do nothing
 	if lbState.overridesDisabled then
@@ -42,25 +26,18 @@ function Leaderboard_OnPlayerSetTime(playerTime)
 	end
 	
 	-- Identify all players who lost a position due to this new entry
-	-- (their old position < new position of the improved player, and they were displaced)
-	if lbNew and newPosition then
+	-- Everyone's position is tracked, but only players still in the visible part get an arrow
+	if newPosition then
 		for steamID, oldPos in pairs(lbState.playerPositions) do
 			if steamID ~= playerTime.SteamID then
-				-- New position of this player in the updated leaderboard
-				local newPos = nil
-				for i, entry in ipairs(lbNew) do
-					if entry.SteamID == steamID then
-						newPos = i
-						break
-					end
-				end
+				local newPos = positions[steamID]
 				if newPos and newPos > oldPos then
 					-- Player has lost positions
 					local lost = newPos - oldPos
 					-- Set arrow override for 3 seconds
 					local info = lbState.playerInfo[steamID]
 					local pTime = lbState.playerTimes[steamID]
-					if info and pTime then
+					if info and pTime and newPos <= lbVisiblePositions then
 						local posOverride = "<color=#ff2200>-" .. lost .. "</color>"
 						local nameOverride = Leaderboard_FormatName(info.chatColor, info.fullName)
 						local timeOverride = lbConfig.showMedals and getMedalTime(pTime) or ""
@@ -79,7 +56,13 @@ function Leaderboard_OnPlayerSetTime(playerTime)
 	end
 	
 	-- Improvement display for the player themselves
-	if newPosition and oldPosition and newPosition < oldPosition then
+	local improved = newPosition and (not oldPosition or newPosition < oldPosition
+		or (newPosition == oldPosition and oldTime and playerTime.Time < oldTime))
+	if improved and newPosition > lbVisiblePositions then
+		-- Not visible: one update with name and time, no arrow that has to be cleared later
+		Leaderboard_SetNormalOverride(playerTime.SteamID, playerTime.Time, playerTime.chatColor, playerTime.FullName)
+		lbState.resetTimers[playerTime.SteamID] = nil
+	elseif newPosition and oldPosition and newPosition < oldPosition then
 		local timeDiff = oldTime - playerTime.Time
 		local diffFormatted = RoomService.SecondsToTime(timeDiff, 3)
 		-- Up arrow + improvement in position field for 3 seconds
